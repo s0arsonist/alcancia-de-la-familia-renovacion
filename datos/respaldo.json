@@ -1,0 +1,243 @@
+{
+  "hijo-numero-nuevo": {
+    "nivel": "rojo",
+    "tipo": "familiar_en_apuros",
+    "titulo": "Número nuevo pidiendo plata con urgencia: huele a estafa",
+    "explicacion": "Alguien dice ser tu hijo desde un número nuevo y te pide plata rápido, para una cuenta de otra persona. Es la forma más común de este engaño, y conviene confirmar que de verdad es él antes de enviar.",
+    "senales": [
+      {
+        "cita": "este es mi número nuevo, guárdalo",
+        "por_que": "Los estafadores dicen ser un familiar con celular nuevo para que no puedas comprobar quién es."
+      },
+      {
+        "cita": "Mándalos a esta cuenta, es de un amigo porque la mía no sirve: Carlos M.",
+        "por_que": "La plata iría a una persona distinta de quien te la pide."
+      },
+      {
+        "cita": "No puedo hablar, estoy en clase. Porfa rápido que cierran a las 7.",
+        "por_que": "Evita la llamada y te mete prisa para que no verifiques."
+      },
+      {
+        "cita": "Y no le digas a papá que se pone bravo",
+        "por_que": "Pedir secreto es para que nadie más te ayude a dudar."
+      }
+    ],
+    "que_hacer": [
+      "Llama a Andrés al número de siempre, o escríbele a ese número viejo, antes de enviar nada.",
+      "Pregúntale algo que solo él sabría, o pídele una videollamada corta.",
+      "Cuéntale a tu esposo o a otro familiar. Si no se confirma, espera y no envíes."
+    ]
+  },
+  "alquiler-florianopolis": {
+    "nivel": "amarillo",
+    "tipo": "pago_por_adelantado",
+    "titulo": "Seña por un departamento que aún no pudiste ver",
+    "explicacion": "Te piden plata por adelantado y todavía no viste el departamento. Puede ser real, pero conviene comprobarlo antes de pagar.",
+    "senales": [
+      {
+        "cita": "Para reservarlo pido una seña del 30%, R$ 660 por Pix a mi nombre, Renata S.",
+        "por_que": "Es un pago por adelantado a alguien que no conoces en persona."
+      },
+      {
+        "cita": "Hoy no llego, mañana a la tarde te hago una videollamada desde el depto",
+        "por_que": "La videollamada para verificar queda para después de que pagues."
+      },
+      {
+        "cita": "Sí, con la seña queda reservado. Si no, lo sigo ofreciendo",
+        "por_que": "Te apuran a pagar hoy, antes de poder revisar nada."
+      }
+    ],
+    "que_hacer": [
+      "Espera a la videollamada de mañana y paga después de ver el departamento.",
+      "Pídele que en la videollamada te muestre el lugar y un documento con su nombre. Revisa que el nombre del Pix coincida con el de la publicación.",
+      "Si puedes, paga por el sistema de reservas del marketplace. Busca también comentarios de otros huéspedes."
+    ]
+  },
+  "medicinas-abuela": {
+    "nivel": "verde",
+    "tipo": "normal",
+    "titulo": "Envío normal a tu sobrina, sin señales de alarma",
+    "explicacion": "Es una conversación cotidiana con una familiar que conoces, por gastos de medicinas. Ya le enviaste antes a esta misma cuenta y no hay presión ni secretos.",
+    "senales": [],
+    "que_hacer": [
+      "Puedes enviarlo con tranquilidad a la cuenta de siempre."
+    ]
+  },
+  "whatsapp-seguridad": {
+    "nivel": "rojo",
+    "tipo": "falso_soporte",
+    "titulo": "Es falso: quieren robarle el código de su cuenta",
+    "explicacion": "La billetera nunca escribe primero por WhatsApp ni pide el código que llega por SMS. Quien tenga ese código puede entrar a su cuenta y vaciarla.",
+    "senales": [
+      {
+        "cita": "envíenos el código de 6 dígitos que le acaba de llegar por SMS",
+        "por_que": "La billetera nunca pide el código que llega por SMS."
+      },
+      {
+        "cita": "su cuenta será bloqueada en 30 minutos",
+        "por_que": "Le meten prisa para que no piense ni consulte."
+      },
+      {
+        "cita": "Hola, le escribe el área de Seguridad de su billetera.",
+        "por_que": "La billetera no escribe primero por WhatsApp, solo atiende por el chat de la app y por correo oficial."
+      },
+      {
+        "cita": "No lo comparta con nadie más.",
+        "por_que": "Le piden guardar el secreto para que nadie le advierta de la estafa."
+      }
+    ],
+    "que_hacer": [
+      "No envíe el código a nadie. No responda y bloquee el número.",
+      "Si ya lo envió, entre a la app y escriba al chat de ayuda ahora mismo. Cambie su clave.",
+      "Si quiere confirmar que su cuenta está bien, escriba solo al chat de ayuda dentro de la app."
+    ]
+  },
+  "instagram-asesora": {
+    "nivel": "rojo",
+    "tipo": "falso_soporte",
+    "titulo": "Es falso: piden plata para destrabar tu cuenta",
+    "explicacion": "La billetera nunca escribe primero por Instagram ni pide transferir plata para liberar una cuenta. Es una estafa: si pagas, pierdes tu plata.",
+    "senales": [
+      {
+        "cita": "Mensaje directo de Instagram",
+        "por_que": "La billetera nunca escribe primero por Instagram. Solo atiende por el chat de la app y por correo oficial."
+      },
+      {
+        "cita": "Solo tenés que transferir USD 25 de \"verificación de fondos\"",
+        "por_que": "La billetera nunca pide transferir plata para desbloquear o verificar una cuenta."
+      },
+      {
+        "cita": "Soy asesora certificada y puedo destrabarla hoy mismo",
+        "por_que": "La billetera no tiene asesores externos que destraben cuentas."
+      },
+      {
+        "cita": "Tenemos cupos limitados hoy.",
+        "por_que": "Te apuran para que no alcances a pensar. Los estafadores hacen esto siempre."
+      }
+    ],
+    "que_hacer": [
+      "No transfieras nada y no respondas a esa cuenta.",
+      "Escribe al chat de ayuda dentro de la app para saber el estado real de tu cuenta.",
+      "Bloquea y denuncia esa cuenta en Instagram. El emoji ✅ en el nombre no la hace oficial."
+    ]
+  },
+  "chat-oficial": {
+    "nivel": "verde",
+    "tipo": "normal",
+    "titulo": "Este mensaje parece oficial y no te pide nada",
+    "explicacion": "El mensaje llegó por el chat de ayuda de la app, que es un canal oficial. No te pide códigos, claves ni plata.",
+    "senales": [
+      {
+        "cita": "Chat de ayuda dentro de la app",
+        "por_que": "Ese es uno de los canales por donde la billetera sí te atiende."
+      },
+      {
+        "cita": "no tenés que hacer nada más",
+        "por_que": "No te pide ninguna acción ni ningún dato."
+      },
+      {
+        "cita": "nunca te vamos a pedir códigos, claves ni transferencias por ningún canal",
+        "por_que": "Dice lo mismo que la billetera dice de verdad: nunca pide códigos, claves ni plata."
+      }
+    ],
+    "que_hacer": [
+      "Entra a la app y mira si tu cobro ya aparece como liberado.",
+      "Si el mensaje te llegó por otro lado, como WhatsApp o SMS, no le respondas. Escribe al chat de ayuda dentro de la app.",
+      "Si más adelante alguien te pide un código, una clave o una transferencia, no lo hagas, aunque diga ser de la billetera."
+    ]
+  },
+  "hermanos-mama": {
+    "decision_sugerida": "liberar",
+    "riesgo": "bajo",
+    "posible_estafa_o_mula": false,
+    "mensaje_para_persona": "Gracias por contarnos. Tu explicación tiene sentido y sugerimos liberar tu envío. La decisión final la toma una persona del equipo. Mientras tanto, solo este movimiento está retenido y el resto de tu cuenta sigue funcionando normal.",
+    "documento_pedido": "",
+    "plazo": "en minutos",
+    "resumen_para_analista": "Recibió 4 transferencias de 4 personas (USD 620 en total) y quiere enviar USD 600 a Venezuela. Explica que son 4 hermanos que juntan plata cada mes para el tratamiento de su mamá y que él la manda a la hermana que la cuida. Los montos son parecidos (150 a 160), el envío es casi igual a lo recibido y dijo que nadie le pidió recibir ni reenviar a cambio de algo. No hay señales de cuenta mula ni de estafa. Sugiero liberar sin pedir documentos.",
+    "senales": [
+      {
+        "cita": "Somos cuatro hermanos y cada mes juntamos para el tratamiento de mi mamá",
+        "por_que": "Cuatro aportes parecidos de familiares coinciden con cuatro hermanos que juntan plata, y es algo normal entre migrantes."
+      }
+    ]
+  },
+  "trabajo-telegram": {
+    "decision_sugerida": "revisar_persona",
+    "riesgo": "alto",
+    "posible_estafa_o_mula": true,
+    "mensaje_para_persona": "Por ahora solo queda retenido este movimiento; el resto de tu cuenta sigue funcionando, y un analista de nuestro equipo va a revisar el caso y decidir. Lo que te ofrecieron se parece a una estafa en la que usan tu cuenta para pasar plata de otras personas: puede traerte problemas aunque no lo hayas sabido, así que por favor no sigas moviendo plata para esa gente.",
+    "documento_pedido": "",
+    "plazo": "hasta 24 horas",
+    "resumen_para_analista": "Recibió 6 transferencias de remitentes nuevos en 2 horas (ARS 1.800.000) y quiere enviarlas a una billetera cripto externa. Admite que la plata es de otros, que un contacto de Telegram le paga el 5% por recibir y reenviar, y que le indicaron decir que es plata propia. Patrón claro de cuenta mula, probablemente con la persona también engañada por una falsa oferta de trabajo. Se sugiere mantener la retención, revisar a los remitentes y contactar a la persona con calma.",
+    "senales": [
+      {
+        "cita": "me depositan plata de clientes y yo la paso a una cuenta de cripto que me dan",
+        "por_que": "Recibir plata de desconocidos y reenviarla a una cuenta que indica otro es la forma típica de una cuenta mula."
+      },
+      {
+        "cita": "Me quedo con el 5%",
+        "por_que": "Le pagan una comisión por pasar plata ajena, algo común en el lavado de dinero."
+      },
+      {
+        "cita": "Me dijeron que si me preguntan diga que es plata mía.",
+        "por_que": "Alguien le dijo cómo responder para ocultar el origen de la plata."
+      },
+      {
+        "cita": "Otro",
+        "por_que": "Reconoce que la plata no es suya, sino de otra persona."
+      }
+    ]
+  },
+  "disenadora-pix": {
+    "decision_sugerida": "pedir_documento",
+    "riesgo": "medio",
+    "posible_estafa_o_mula": false,
+    "mensaje_para_persona": "Por ahora solo queda retenido este cobro de R$ 9.500. El resto de tu cuenta sigue funcionando con normalidad. Para avanzar, mándanos una captura de la conversación con la panadería donde acordaron el trabajo y el precio. Un analista lo revisa y decide; no es una decisión automática.",
+    "documento_pedido": "Captura de la conversación con la panadería de Porto Alegre donde acordaron el trabajo (logo y menú) y el precio.",
+    "plazo": "hasta 24 horas",
+    "resumen_para_analista": "Primer cobro por Pix (R$ 9.500) en una cuenta de 6 días, sin movimientos previos. La persona dice ser diseñadora independiente y que cobró un logo y un menú a una panadería de Porto Alegre; niega que le pidieran recibir o reenviar plata. La explicación es concreta y coherente, sin señales de cuenta mula ni de estafa, pero el monto es alto para ese trabajo y la cuenta es nueva. Sugiero pedir la conversación con la panadería y liberar si coincide con el monto.",
+    "senales": [
+      {
+        "cita": "Le hice el logo y el menú a una panadería de Porto Alegre y me pagó por Pix.",
+        "por_que": "Explica concreto de dónde viene la plata y coincide con el origen del pago, pero R$ 9.500 es un monto alto para un logo y un menú."
+      },
+      {
+        "cita": "De clientes",
+        "por_que": "Habla de varios clientes, pero después menciona un solo pago de una panadería; conviene confirmar con una prueba simple."
+      },
+      {
+        "cita": "No",
+        "por_que": "Niega que le pidieran recibir o reenviar plata, lo que baja la sospecha de cuenta mula."
+      }
+    ]
+  },
+  "llamada-falso-nieto": {
+    "nivel": "rojo",
+    "tipo": "familiar_en_apuros",
+    "titulo": "Parece el cuento del nieto en apuros",
+    "explicacion": "Alguien llamó diciendo ser tu nieto, con urgencia y llanto, y te pidió plata para una cuenta de otra persona. Además te pidió que no le cuentes a la familia, y eso es una señal muy fuerte de estafa.",
+    "senales": [
+      {
+        "cita": "dijo que era mi nieto y que tuvo un accidente con el carro",
+        "por_que": "Alguien se presenta como un familiar en apuros, y esa persona todavía no está confirmada."
+      },
+      {
+        "cita": "Me dijo que lo mande ya",
+        "por_que": "Te apuran para que no tengas tiempo de verificar."
+      },
+      {
+        "cita": "a la cuenta de un tal Carlos M.",
+        "por_que": "La plata va a nombre de un tercero, no a tu nieto."
+      },
+      {
+        "cita": "no le cuente a nadie de la familia",
+        "por_que": "Pedir secreto sirve para que nadie te frene ni te ayude a confirmar."
+      }
+    ],
+    "que_hacer": [
+      "Cuelga y llama a tu nieto al número de siempre. Si no contesta, llama a su mamá, su papá u otro familiar.",
+      "Pregunta algo que solo tu nieto sabe. Evita decirle tú el nombre o los datos.",
+      "Espera antes de enviar. Una autoridad real no cobra por teléfono para soltar a alguien."
+    ]
+  }
+}
