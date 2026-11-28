@@ -38,3 +38,19 @@ Revisión del 28/11/2026. Regla de trabajo: antes de construir algo, mirar qué 
 5. ¿Quien no tiene saldo puede ver cuánto costaría un envío?
 
 El inventario completo del centro de ayuda y los textos originales están en `referencias/`, que no se sube al repositorio.
+
+## Precios reales de Belo
+
+Belo tiene un servicio público de precios, sin clave: `https://api.belo.app/public/price`. Devuelve 167 pares con precio de compra, precio de venta y la diferencia entre ambos. Lectura del 28/11/2026:
+
+| Par | Diferencia entre compra y venta |
+| --- | --- |
+| USD₮ y pesos argentinos | 1,2 % |
+| USD₮ y reales (BRAt) | 1,4 % |
+| USD₮ y pesos colombianos (COLt) | 2,2 % |
+| USD₮ y pesos mexicanos o chilenos | 2,9 % |
+| Pesos colombianos y reales | 3,6 % |
+| Pesos colombianos y pesos mexicanos o chilenos | 5,0 % |
+| Pesos colombianos y soles | 6,9 % |
+
+Los cambios entre dos monedas locales cuestan la suma de sus dos tramos contra el dólar digital. La app dice «sin comisión»; el costo está en esta diferencia. Con este servicio se puede calcular, sin tener cuenta ni saldo, cuánto queda de verdad al convertir.
