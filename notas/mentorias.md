@@ -28,15 +28,19 @@ No muestres más que eso, salvo que pregunten. La alcancía compartida, la cotiz
 
 ## Preguntas por mentor
 
-### 9:20 · Ariel Lara (Belo)
+### 9:20 · Ari Lara (líder de diseño de producto de Belo)
 
-Lo que necesitas de Ariel: saber si el problema les duele y cuál pieza probarían.
+Ari dio la charla de preparación del hackatón; el resumen está en [charla-belo.md](charla-belo.md). Esta reunión sirve más para descubrir que para vender: muestra la demo en un minuto y dedica el resto a preguntar. Lo que necesitas saber al salir es **qué problema construirían ellos primero**.
 
-1. «En sus términos dice que los cobros por Pix dependen de un sistema de reputación. ¿Qué le dicen hoy al cliente mientras su cobro está retenido? ¿Cuántos de esos casos terminan siendo gente honesta?»
-2. «Recibir plata de familiares aparece como uso inadecuado de la cuenta. ¿Es algo prohibido, o algo que les gustaría poder permitir bien?» Si le interesa, muéstrale la alcancía compartida: Inicio → «Crear alcancía» → «Crear una alcancía» → «Compartida».
-3. Si queda tiempo: «¿Puedo usar el nombre y el logo de Belo en la demo y en el repositorio público?»
+Abre así: «Vi tu charla y recorrí la app completa. Tengo un prototipo funcionando, pero antes de seguir quiero que me digas dónde les duele más.»
 
-Anota los números que dé, las palabras que use para nombrar el problema y si menciona regulación.
+1. «Dijiste que no quieren ser un pasamanos y que en el centro falta organizar la plata y tener finanzas compartidas. Si este fin de semana alguien les resolviera una sola de esas cosas, ¿cuál sería?»
+2. «Seguí tu consejo de explorar la app. Con saldo 0 casi todo está cerrado y no pude ver cómo es un envío ni cuánto cuesta. ¿Cuánta gente se registra y no llega a hacer su primera operación?»
+3. «Sobre fraude dijiste que lo ideal es acompañar en el momento. ¿Qué tienen hoy y qué les falta?»
+4. Si le interesa lo de finanzas compartidas, muéstrale la alcancía compartida: Inicio → «Crear alcancía» → «Crear una alcancía» → «Compartida». Pregúntale si hay una razón regulatoria para no tenerla hoy.
+5. Si queda tiempo: «¿Puedo usar el nombre y el logo de Belo en la demo y en el repositorio público?»
+
+Anota los números que dé, las palabras exactas que use para nombrar el problema y cuál de las ideas le cambia la cara.
 
 ### 10:00 · Adelaida Díaz-Roa (técnica)
 
