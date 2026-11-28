@@ -34,15 +34,18 @@ Ari dio la charla de preparación del hackatón; el resumen está en [charla-bel
 
 Abre así: «Vi tu charla y recorrí la app completa. Tengo un prototipo funcionando, pero antes de seguir quiero que me digas dónde les duele más.»
 
-**Lo más útil que puedes sacar de esta reunión:** léele estas cuatro ideas, una frase cada una, y pregúntale cuál querrían ver funcionando el domingo. Empieza por la primera: es la que mejor encaja con lo que Belo dice que le importa.
+**Lo más útil que puedes sacar de esta reunión:** léele estas tres ideas y pregúntale cuál cambiaría más a Belo. Las tres salen de apps que ya funcionan; lo nuevo es hacerlas entre países.
 
-- **Primera vez.** Quien llega con saldo 0 hoy no puede ver ni probar nada. Con esto cuenta su caso y ensaya su primer envío con plata de práctica y los precios reales de Belo, antes de recargar. Su familiar también ensaya cómo recibir. Al final, un toque lo convierte en la operación de verdad.
-  - Por qué creo que les importa: su cofundador, Edwin Rager, dijo en junio que la prioridad en Colombia es activar usuarios, más que sumar descargas (La República, 22/06/2026), y tienen abierta una vacante de producto para su equipo de activación.
-  - Su propio blog dice que el cuello de botella de las remesas no es quien envía, sino lograr que el familiar reciba, y recomienda hacer primero una prueba con un monto pequeño.
-  - Pregúntale: «De cada 100 personas que se registran en Colombia, ¿cuántas llegan a su primera operación? ¿Dónde se caen: en la verificación, en la primera recarga o en el primer envío?» y «¿Han pensado en dejar ensayar con plata de práctica? ¿Qué los ha frenado?»
-- **Historial que cruza la frontera.** Lo que mueves en Belo se vuelve una constancia de ingresos que puedes mostrarle a un arrendador o a un banco. Es para el migrante que llega sin historial.
-- **Repartir lo que entra.** Cuando te llega un pago, te propone cómo dividirlo entre impuestos, gastos, familia y ahorro, y tú apruebas.
-- **Alcancía compartida.** La familia junta plata desde varios países, cada uno en su moneda. Esta ya funciona.
+- **La cuenta de la familia.** Hoy Belo es una cuenta personal. Con esto, una familia repartida en varios países comparte un fondo: cada uno aporta desde su país y en su moneda, aunque no tenga Belo, y quien recibe paga con QR o tarjeta sin sacar la plata.
+  - De dónde sale: Cash App (cuentas de familia, y fondos donde aporta gente sin cuenta por un enlace), Revolut, Nubank y Mercado Pago. Entre países no la vimos en ninguna de las 15 apps comparadas.
+  - Pregúntale: «Dijiste que les faltan finanzas compartidas. ¿Recibir plata de familiares es un uso que quieren permitir bien, o hay una razón legal para no hacerlo?» Su ayuda dice que administrar pagos familiares puede restringir la cuenta, y su página de Colombia invita a recibir de familiares.
+  - Puedes mostrarle la alcancía compartida, que ya funciona: Inicio → «Crear alcancía» → «Crear una alcancía» → «Compartida».
+- **Mandar a cualquiera.** Le mandas plata a alguien con solo su número. Le llega un enlace y la reclama al verificarse. Cada envío trae un usuario nuevo, que llega con plata esperándolo.
+  - De dónde sale: Wise (envío por enlace), Chime (quien no es cliente reclama en 14 días o la plata vuelve) y Nequi (giros por enlace desde Estados Unidos).
+  - Pregúntale: «Su blog dice que el cuello de botella de las remesas es que el familiar logre recibir. ¿Han pensado en que la plata lo espere en un enlace?»
+- **Cupo sin historial.** Lo que guardas en tu alcancía se vuelve tu cupo, y pagar a tiempo lo hace crecer.
+  - De dónde sale: Nubank (límite igual a lo guardado, sin estudio de crédito) y Chime.
+  - Pregúntale: «¿El crédito que anunciaron es para personas o solo para empresas?»
 
 1. «Dijiste que no quieren ser un pasamanos y que en el centro falta organizar la plata y tener finanzas compartidas. Si este fin de semana alguien les resolviera una sola de esas cosas, ¿cuál sería?»
 2. «Seguí tu consejo de explorar la app. Con saldo 0 casi todo está cerrado y no pude ver cómo es un envío ni cuánto cuesta. ¿Cuánta gente se registra y no llega a hacer su primera operación?»
