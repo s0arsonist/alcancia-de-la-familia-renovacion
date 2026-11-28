@@ -34,6 +34,13 @@ Ari dio la charla de preparación del hackatón; el resumen está en [charla-bel
 
 Abre así: «Vi tu charla y recorrí la app completa. Tengo un prototipo funcionando, pero antes de seguir quiero que me digas dónde les duele más.»
 
+**Lo más útil que puedes sacar de esta reunión:** léele estas cuatro ideas, una frase cada una, y pregúntale cuál querrían ver funcionando el domingo.
+
+- **El camino de tu plata.** Cuentas tu caso y te dice, con los precios reales de Belo, la mejor forma de traer o mandar tu plata: cuánto queda, cuánto tarda y qué te la puede devolver. Sirve antes de recargar.
+- **Historial que cruza la frontera.** Lo que mueves en Belo se vuelve una constancia de ingresos que puedes mostrarle a un arrendador o a un banco. Es para el migrante que llega sin historial.
+- **Repartir lo que entra.** Cuando te llega un pago, te propone cómo dividirlo entre impuestos, gastos, familia y ahorro, y tú apruebas.
+- **Alcancía compartida.** La familia junta plata desde varios países, cada uno en su moneda. Esta ya funciona.
+
 1. «Dijiste que no quieren ser un pasamanos y que en el centro falta organizar la plata y tener finanzas compartidas. Si este fin de semana alguien les resolviera una sola de esas cosas, ¿cuál sería?»
 2. «Seguí tu consejo de explorar la app. Con saldo 0 casi todo está cerrado y no pude ver cómo es un envío ni cuánto cuesta. ¿Cuánta gente se registra y no llega a hacer su primera operación?»
 3. «Sobre fraude dijiste que lo ideal es acompañar en el momento. ¿Qué tienen hoy y qué les falta?»
