@@ -4,6 +4,7 @@
 import { spawn } from "node:child_process";
 import * as esquemas from "./esquemas.mjs";
 import * as instrucciones from "./instrucciones.mjs";
+import { esquemaAlcancia, esquemaFactura, instruccionesAlcancia, instruccionesFactura } from "./familia-ia.mjs";
 
 const MODELO = process.env.OJO_MODELO || "claude-sonnet-5-5";
 const ESPERA_MAXIMA_MS = 45_000;
@@ -13,25 +14,46 @@ export const MOMENTOS = {
   soporte: { instrucciones: instrucciones.soporte, esquema: esquemas.revision },
   pausa: { instrucciones: instrucciones.pausa, esquema: esquemas.pausa },
   cajita: { instrucciones: instrucciones.cajita, esquema: esquemas.cajita },
+  familia: { instrucciones: instruccionesAlcancia, esquema: esquemaAlcancia },
+  factura: { instrucciones: instruccionesFactura, esquema: esquemaFactura },
 };
 
-export async function preguntar(momento, pedido) {
+// `imagen` es opcional: { tipo: "image/png", datos: "<base64>" }. Con imagen, el pedido viaja como un mensaje con dos partes.
+export async function preguntar(momento, pedido, imagen = null) {
   const { instrucciones, esquema } = MOMENTOS[momento];
-  const salida = await correrClaude(instrucciones, esquema, pedido);
-  const respuesta = JSON.parse(salida).structured_output;
+  const salida = await correrClaude(instrucciones, esquema, pedido, imagen);
+  const respuesta = imagen ? resultadoDelFlujo(salida) : JSON.parse(salida).structured_output;
   const errores = validar(respuesta, esquema);
   if (errores.length) throw new Error(`La IA devolvió una respuesta incompleta: ${errores.join("; ")}`);
   return respuesta;
 }
 
-function correrClaude(instrucciones, esquema, pedido) {
+function mensajeConImagen(pedido, imagen) {
+  const contenido = [
+    { type: "image", source: { type: "base64", media_type: imagen.tipo, data: imagen.datos } },
+    { type: "text", text: pedido },
+  ];
+  return `${JSON.stringify({ type: "user", message: { role: "user", content: contenido } })}\n`;
+}
+
+// Con imagen la terminal responde renglón por renglón; la respuesta final es el renglón de tipo «result».
+function resultadoDelFlujo(salida) {
+  for (const renglon of salida.split("\n").reverse()) {
+    if (!renglon.trim()) continue;
+    const evento = JSON.parse(renglon);
+    if (evento.type === "result") return evento.structured_output;
+  }
+  throw new Error("La IA no devolvió un resultado");
+}
+
+function correrClaude(instrucciones, esquema, pedido, imagen = null) {
   const args = [
     "-p",
     "--model", MODELO,
     "--tools", "",
     "--setting-sources", "",
     "--no-session-persistence",
-    "--output-format", "json",
+    ...(imagen ? ["--input-format", "stream-json", "--output-format", "stream-json", "--verbose"] : ["--output-format", "json"]),
     "--json-schema", JSON.stringify(esquema),
     "--system-prompt", instrucciones,
   ];
@@ -54,7 +76,7 @@ function correrClaude(instrucciones, esquema, pedido) {
       if (codigo === 0) resolver(salida);
       else rechazar(new Error(`claude terminó con código ${codigo}: ${errores.slice(0, 300)}`));
     });
-    proceso.stdin.end(pedido);
+    proceso.stdin.end(imagen ? mensajeConImagen(pedido, imagen) : pedido);
   });
 }
 

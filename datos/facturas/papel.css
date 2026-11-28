@@ -1,0 +1,53 @@
+/* Aspecto de foto de papel para las facturas de ejemplo. Todo lo que aparece es inventado. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  display: grid; place-items: center; overflow: hidden;
+  background:
+    radial-gradient(ellipse at 22% 12%, rgba(255, 244, 214, .30), transparent 55%),
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, .05) 0 3px, transparent 3px 11px),
+    linear-gradient(135deg, #8a6a48, #6b4f35 60%, #4d3826);
+  font-family: "Helvetica Neue", Arial, sans-serif; color: #1d1d1d;
+}
+.papel {
+  position: relative; width: 640px; padding: 34px 36px 40px;
+  background: linear-gradient(170deg, #fdfcf7, #f1eee4 70%, #e6e1d3);
+  box-shadow: 0 30px 50px rgba(0, 0, 0, .45), 0 2px 4px rgba(0, 0, 0, .3);
+  transform: rotate(-2.2deg) skewX(.6deg); filter: blur(.35px) contrast(.96) saturate(.92);
+}
+.papel::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgba(0, 0, 0, .06) 39.5%, transparent 41%), radial-gradient(ellipse at 85% 95%, rgba(0, 0, 0, .16), transparent 45%); }
+.sello { position: absolute; right: 26px; top: 150px; transform: rotate(-14deg); border: 3px solid rgba(190, 40, 40, .7); color: rgba(190, 40, 40, .78); font-weight: 800; letter-spacing: .08em; padding: 6px 12px; font-size: 15px; text-transform: uppercase; border-radius: 6px; z-index: 2; }
+h1 { margin: 0; font-size: 25px; letter-spacing: .02em; }
+.sub { font-size: 13px; line-height: 1.5; color: #444; margin-top: 4px; }
+.caja { display: flex; justify-content: space-between; gap: 16px; border: 1.5px solid #333; padding: 10px 12px; margin: 16px 0 12px; font-size: 13.5px; line-height: 1.55; }
+.caja b { font-size: 15px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th { text-align: left; border-bottom: 1.5px solid #333; padding: 6px 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+td { padding: 7px 4px; border-bottom: 1px dotted #999; vertical-align: top; }
+th.n, td.n { text-align: right; white-space: nowrap; }
+.totales { margin: 12px 0 0 auto; width: 300px; font-size: 14px; }
+.totales div { display: flex; justify-content: space-between; padding: 4px 4px; }
+.totales .total { border-top: 2px solid #222; font-size: 20px; font-weight: 800; padding-top: 8px; margin-top: 4px; }
+.pago { display: flex; gap: 14px; align-items: center; margin-top: 18px; border-top: 1px dashed #777; padding-top: 14px; font-size: 13.5px; line-height: 1.5; }
+.qr { flex: none; width: 92px; height: 92px; background:
+    conic-gradient(#111 25%, #fff 0 50%, #111 0 75%, #fff 0) 0 0 / 23px 23px,
+    #fff; border: 6px solid #fff; outline: 1.5px solid #111; }
+.pie { margin-top: 14px; font-size: 11.5px; color: #555; line-height: 1.5; }
+
+/* Tirilla de caja */
+.tirilla { width: 400px; padding: 26px 24px 34px; font-family: "Courier New", Menlo, monospace; font-size: 15px; line-height: 1.45; transform: rotate(1.8deg) skewY(-.5deg); background: linear-gradient(178deg, #fafafa, #efefef 60%, #e2e2e2); }
+.tirilla h1 { font-size: 19px; text-align: center; }
+.tirilla .c { text-align: center; }
+.tirilla hr { border: 0; border-top: 1.5px dashed #555; margin: 10px 0; }
+.tirilla .l { display: flex; justify-content: space-between; gap: 10px; }
+.tirilla .total { font-size: 21px; font-weight: 800; }
+.tirilla .sello { top: 92px; right: 10px; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 13px; }
+
+/* Hoja de cuaderno escrita a mano */
+.cuaderno { width: 600px; padding: 46px 40px 44px 76px; font-family: "Bradley Hand", "Noteworthy", "Marker Felt", cursive; font-size: 23px; line-height: 38px; color: #1a2f6b;
+  background: repeating-linear-gradient(#fbfaf3 0 36px, #9db7d8 36px 38px); transform: rotate(-3deg) skewX(-.8deg); }
+.cuaderno::before { content: ""; position: absolute; left: 58px; top: 0; bottom: 0; width: 2px; background: rgba(214, 80, 80, .7); }
+.cuaderno h1 { font-size: 28px; line-height: 38px; text-decoration: underline; }
+.cuaderno .l { display: flex; justify-content: space-between; gap: 12px; }
+.cuaderno .firma { margin-top: 38px; font-size: 30px; transform: rotate(-4deg); display: inline-block; border-bottom: 2px solid #1a2f6b; padding: 0 16px; }
+.cuaderno .sello { top: 60px; right: 18px; font-family: "Helvetica Neue", Arial, sans-serif; line-height: 1.2; }

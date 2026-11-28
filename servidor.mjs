@@ -10,13 +10,14 @@ import { preguntar, MOMENTOS } from "./motor/ia.mjs";
 import { armarPedido, revisarEntrada } from "./motor/pedidos.mjs";
 import { cotizar, tasas, PAISES, MONEDAS_ORIGEN, MONEDA_DE_PARTICIPANTE } from "./motor/cotizar.mjs";
 import { ejemplos } from "./datos/ejemplos.mjs";
+import { rutasFamilia } from "./motor/familia-rutas.mjs";
 
 const RAIZ = fileURLToPath(new URL(".", import.meta.url));
 const PUBLICO = join(RAIZ, "publico");
 const RUTA_RESPALDO = join(RAIZ, "datos", "respaldo.json");
 const PUERTO = Number(process.env.PORT || 4173);
 
-const TIPOS = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".json": "application/json" };
+const TIPOS = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png" };
 
 async function respaldo() {
   if (!existsSync(RUTA_RESPALDO)) return {};
@@ -82,6 +83,7 @@ async function archivo(req, res) {
 
 createServer(async (req, res) => {
   try {
+    if (await rutasFamilia(req, res)) return;
     if (req.method === "GET" && req.url === "/api/ejemplos") return json(res, 200, ejemplos);
     if (req.method === "GET" && req.url === "/api/opciones") return json(res, 200, { paises: PAISES, monedas: MONEDAS_ORIGEN, monedaDe: MONEDA_DE_PARTICIPANTE });
     if (req.method === "GET" && req.url === "/api/tasas") {
