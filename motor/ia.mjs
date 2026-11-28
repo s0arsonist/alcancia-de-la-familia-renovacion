@@ -12,6 +12,7 @@ export const MOMENTOS = {
   mandar: { instrucciones: instrucciones.mandar, esquema: esquemas.revision },
   soporte: { instrucciones: instrucciones.soporte, esquema: esquemas.revision },
   pausa: { instrucciones: instrucciones.pausa, esquema: esquemas.pausa },
+  cajita: { instrucciones: instrucciones.cajita, esquema: esquemas.cajita },
 };
 
 export async function preguntar(momento, pedido) {
@@ -60,6 +61,7 @@ function correrClaude(instrucciones, esquema, pedido) {
 function validar(valor, esquema, ruta = "respuesta") {
   if (esquema.enum) return esquema.enum.includes(valor) ? [] : [`${ruta} no es uno de ${esquema.enum.join(", ")}`];
   if (esquema.type === "string") return typeof valor === "string" ? [] : [`${ruta} no es texto`];
+  if (esquema.type === "number") return typeof valor === "number" ? [] : [`${ruta} no es un número`];
   if (esquema.type === "boolean") return typeof valor === "boolean" ? [] : [`${ruta} no es sí/no`];
   if (esquema.type === "array") {
     if (!Array.isArray(valor)) return [`${ruta} no es una lista`];

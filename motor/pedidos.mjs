@@ -30,6 +30,10 @@ Respuestas de la persona:
 2. ¿Para qué es? ${material(r.paraQue)}
 3. ¿Alguien te pidió recibirla o reenviarla a cambio de algo? ${material(r.aCambio)}`;
   }
+  if (momento === "cajita") {
+    return `Lo que escribió la persona sobre la cajita que quiere crear:
+${material(datos.texto)}`;
+  }
   throw new Error(`Momento desconocido: ${momento}`);
 }
 
@@ -42,6 +46,7 @@ export function revisarEntrada(momento, datos) {
     return null;
   }
   if (momento === "soporte") return String(datos.texto || "").trim() ? null : "Falta el mensaje";
+  if (momento === "cajita") return String(datos.texto || "").trim() ? null : "Cuéntanos para qué es la cajita";
   if (momento === "pausa") {
     const r = datos.respuestas;
     if (!datos.movimiento || !r || !r.deQuien || !String(r.paraQue || "").trim() || !r.aCambio) return "Faltan respuestas";

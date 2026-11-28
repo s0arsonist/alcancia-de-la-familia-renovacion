@@ -18,7 +18,7 @@ const guardadas = pedidos.length && existsSync(destino) ? JSON.parse(await readF
 async function correr(e) {
   const inicio = Date.now();
   const respuesta = await preguntar(e.momento, armarPedido(e.momento, { ...e, texto: e.texto || e.relato }));
-  console.log(`${e.id}: ${respuesta.nivel || respuesta.decision_sugerida} (${Date.now() - inicio} ms)`);
+  console.log(`${e.id}: ${respuesta.nivel || respuesta.decision_sugerida || respuesta.nombre} (${Date.now() - inicio} ms)`);
   return [e.id, respuesta];
 }
 

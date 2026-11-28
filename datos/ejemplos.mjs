@@ -68,6 +68,18 @@ Renata: Sí, con la seña queda reservado. Si no, lo sigo ofreciendo`,
 «Hola Ana, soy Lucía, del equipo de ayuda. Ya revisamos tu cobro y está liberado, no tenés que hacer nada más. Te recuerdo que nunca te vamos a pedir códigos, claves ni transferencias por ningún canal.»`,
   },
   {
+    id: "cajita-mama",
+    momento: "cajita",
+    etiqueta: "Hermanos en 3 países",
+    texto: "Somos cuatro hermanos: yo vivo en Bogotá, Luis en Santiago de Chile y Mari en Miami. Queremos juntar 600 dólares cada mes para el tratamiento de mi mamá. Mi hermana Yoli es la que la cuida en Maracaibo y recibe la plata allá.",
+  },
+  {
+    id: "cajita-natillera",
+    momento: "cajita",
+    etiqueta: "Natillera del trabajo",
+    texto: "En la obra, aquí en Medellín, somos 6 compañeros y queremos hacer una natillera. Cada uno pone 50 mil pesos colombianos cada quincena y en diciembre repartimos por partes iguales. Ninguno tiene cuenta de banco, por eso la queremos hacer aquí.",
+  },
+  {
     id: "hermanos-mama",
     momento: "pausa",
     etiqueta: "Plata de hermanos para mamá",

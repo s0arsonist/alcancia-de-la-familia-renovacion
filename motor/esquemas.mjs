@@ -62,3 +62,29 @@ export const pausa = {
     "senales",
   ],
 };
+
+export const cajita = {
+  type: "object",
+  properties: {
+    nombre: { type: "string", description: "Corto y cálido, máximo 24 caracteres." },
+    para_que: { type: "string", description: "Una frase simple con el propósito." },
+    meta_monto: { type: "number", description: "Monto por ronda. 0 si no lo dijo." },
+    meta_moneda: { type: "string", enum: ["USD", "ARS", "BRL", "CLP", "COP", "MXN", "PEN"] },
+    frecuencia: { type: "string", enum: ["una_vez", "semanal", "quincenal", "mensual", "sin_definir"] },
+    participantes: {
+      type: "array",
+      maxItems: 12,
+      items: {
+        type: "object",
+        properties: { nombre: { type: "string" }, pais: { type: "string", description: "País donde vive, o cadena vacía si no se sabe." } },
+        required: ["nombre", "pais"],
+      },
+    },
+    destino_persona: { type: "string", description: "Quién recibe la plata al final, o cadena vacía." },
+    destino_pais: { type: "string", description: "País al que va la plata al final, o cadena vacía." },
+    actividad_esperada: { type: "string", description: "Una frase para el equipo de cumplimiento." },
+    falta_saber: { type: "array", maxItems: 2, items: { type: "string" } },
+    alerta: { type: "string", description: "Cadena vacía, salvo que parezca estafa o cuenta mula." },
+  },
+  required: ["nombre", "para_que", "meta_monto", "meta_moneda", "frecuencia", "participantes", "destino_persona", "destino_pais", "actividad_esperada", "falta_saber", "alerta"],
+};

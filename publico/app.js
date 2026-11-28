@@ -20,9 +20,18 @@ const ESPERA = {
   mandar: ["Leyendo la conversación…", "Buscando señales de engaño…", "Preparando qué puedes hacer…"],
   soporte: ["Leyendo el mensaje…", "Comparando con los canales oficiales…", "Preparando la respuesta…"],
   pausa: ["Leyendo tus respuestas…", "Comparando con el movimiento…", "Armando el resumen para el analista…"],
+  cajita: ["Leyendo lo que escribiste…", "Armando la cajita…", "Anotando para qué es la plata…"],
 };
 
+const FRECUENCIA = { una_vez: "una sola vez", semanal: "cada semana", quincenal: "cada quincena", mensual: "cada mes", sin_definir: "sin fecha fija" };
+const BANDERA = { Argentina: "🇦🇷", Bolivia: "🇧🇴", Brasil: "🇧🇷", Chile: "🇨🇱", Colombia: "🇨🇴", Ecuador: "🇪🇨", México: "🇲🇽", Paraguay: "🇵🇾", Perú: "🇵🇪", "República Dominicana": "🇩🇴", Uruguay: "🇺🇾", Venezuela: "🇻🇪", "Estados Unidos": "🇺🇸", España: "🇪🇸" };
+
 const HOJAS = {
+  invitar: () => ({
+    titulo: "Invita a tu gente",
+    texto: "Comparte este enlace. Solo entra quien tú apruebes, y cada persona aporta desde su país y en su moneda.",
+    canal: `ojo.example/cajita/${cajitaAbierta().id}`,
+  }),
   igual: {
     titulo: "Esto sigue igual que hoy",
     texto: "El prototipo no cambia esta parte de la billetera. Ojo aparece en tres lugares: al transferir, en el centro de ayuda y cuando un movimiento queda en espera.",
@@ -51,6 +60,7 @@ const TRAZOS = {
   escudo: '<path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z"/>',
   sobre: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   listo: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+  caja: '<path d="M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 9l2.500-4h13L21 9M10 13h4"/>',
 };
 const ico = (nombre, tam = 22) =>
   `<svg width="${tam}" height="${tam}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRAZOS[nombre]}</svg>`;
@@ -64,6 +74,10 @@ const estado = {
   revisando: "mandar",
   perfil: { nombre: "Ana Gómez", edad: 67, diasDeCuenta: 400 },
   refuerzoElegido: null,
+  tasas: null,
+  cajitas: [],
+  cajitaAbierta: null,
+  cajita: { texto: "", ejemploId: null },
   mandar: { envio: { ...ENVIO_VACIO }, texto: "", ejemploId: null, cotizacion: null, ruta: "tag", pidieron: false },
   soporte: { texto: "", ejemploId: null },
   pausa: { ejemploId: null, movimiento: "", respuestas: { deQuien: "", paraQue: "", aCambio: "" } },
@@ -85,6 +99,25 @@ function motivoRefuerzo() {
   if (estado.perfil.diasDeCuenta < DIAS_CUENTA_NUEVA) return "Viene prendida en cuentas nuevas. Puedes apagarla cuando quieras.";
   return `Viene apagada. Se prende sola para personas de ${EDAD_REFUERZO} años o más y en cuentas nuevas.`;
 }
+
+// Cajitas compartidas: varias personas juntan plata, cada una desde su país y en su moneda.
+const cajitaAbierta = () => estado.cajitas.find((c) => c.id === estado.cajitaAbierta);
+const juntado = (c) => c.participantes.filter((x) => x.aporto).length * c.cuota;
+const nombreCorto = (texto) => texto.split(/[,(]/)[0].trim();
+function convertir(monto, de, a) {
+  const t = estado.tasas?.porUsd;
+  return t?.[de] && t?.[a] ? (monto / t[de]) * t[a] : null;
+}
+function cuotaDe(participante, c) {
+  const moneda = estado.opciones.monedaDe[participante.pais];
+  const enSuMoneda = moneda && moneda !== c.meta_moneda ? convertir(c.cuota, c.meta_moneda, moneda) : null;
+  return enSuMoneda ? `${plata(enSuMoneda, moneda)} ≈ ${plata(c.cuota, c.meta_moneda)}` : plata(c.cuota, c.meta_moneda);
+}
+function armarCajita(propuesta) {
+  return { ...propuesta, id: `c${Date.now().toString(36)}`, cuota: propuesta.meta_monto / propuesta.participantes.length, participantes: propuesta.participantes.map((x) => ({ ...x, aporto: false })) };
+}
+const participanteHtml = (x, c, derecha = "") => `
+  <div class="aporte"><span class="bandera">${BANDERA[x.pais] || "👤"}</span><div><b>${esc(x.nombre)}</b><small>${x.pais ? `${esc(x.pais)} · ` : ""}${cuotaDe(x, c)}</small></div>${derecha}</div>`;
 
 const SIN_CENTAVOS = new Set(["ARS", "CLP", "COP", "PYG"]);
 const numero = (n, decimales) => n.toLocaleString("es-CO", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
@@ -188,7 +221,7 @@ async function revisar(momento, datos, ejemploId) {
     estado.decision = null;
     ir(`resultado-${momento}`);
   } catch (e) {
-    ir(momento === "pausa" ? "pausa-preguntas" : momento);
+    ir({ pausa: "pausa-preguntas", cajita: "cajita-nueva" }[momento] || momento);
     estado.error = e.message;
     dibujar();
   } finally {
@@ -232,6 +265,7 @@ const vistas = {
         <button data-hoja="igual"><span class="circulo">${ico("intercambiar", 24)}</span>Intercambiar</button>
         <button data-ir="mandar"><span class="circulo">${ico("transferir", 24)}</span>Transferir</button>
       </div>
+      <button class="renglon" data-ir="cajitas">${ico("caja", 18)}<span>Cajitas compartidas</span>${ico("chevron", 16)}</button>
       <button class="renglon" data-ir="soporte">${ico("escudo", 18)}<span>¿Te escribió «soporte»? Revisa el mensaje</span>${ico("chevron", 16)}</button>
     </section>
     <h2>Actividad</h2>
@@ -262,12 +296,75 @@ const vistas = {
     <button class="boton" data-accion="mandar">${texto.trim() ? "Revisar con Ojo y continuar" : "Continuar"}</button>`;
   },
 
+  cajitas: () => `
+    ${barra("Cajitas compartidas", "inicio", "Junten plata entre varios, aunque vivan en países distintos. Cada uno aporta en su moneda.")}
+    ${estado.cajitas.length
+      ? estado.cajitas.map((c) => `<button class="mov" data-cajita="${c.id}"><div><b>${esc(c.nombre)}</b><small>${plata(juntado(c), c.meta_moneda)} de ${plata(c.meta_monto, c.meta_moneda)} · ${c.participantes.length} personas</small></div>${ico("chevron", 16)}</button>`).join("")
+      : `<div class="aviso">Todavía no tienes cajitas. Sirven para el tratamiento de un familiar, una natillera o tanda, un viaje o un regalo entre varios.</div>`}
+    <button class="boton" data-ir="cajita-nueva">Crear cajita compartida</button>`,
+
+  "cajita-nueva": () => `
+    ${barra("Nueva cajita", "cajitas", "Cuéntanos con tus palabras para qué quieren juntar, quiénes son y cuánto. Ojo la arma por ti.")}
+    ${errorHtml()}
+    ${chipsDe("cajita", estado.cajita.ejemploId)}
+    <label class="campo"><span>¿Para qué es?</span><textarea data-cajita-texto placeholder="Por ejemplo: somos 3 hermanos y queremos juntar cada mes para…">${esc(estado.cajita.texto)}</textarea></label>
+    <button class="boton" data-accion="cajita" ${estado.cajita.texto.trim() ? "" : "disabled"}>Armar la cajita</button>`,
+
+  "resultado-cajita": () => {
+    const p = estado.resultado.respuesta;
+    if (p.alerta) return `
+      ${barra("Tu cajita", "cajita-nueva")}
+      <div class="resultado rojo"><span class="semaforo"><i></i>Ojo con esto</span><h3>Así no se puede armar una cajita</h3><p>${esc(p.alerta)}</p></div>
+      <button class="boton" data-ir="cajita-nueva">Cambiar lo que escribí</button>
+      ${fuenteHtml()}`;
+    const lista = p.meta_monto > 0 && p.participantes.length >= 2;
+    const c = lista ? armarCajita(p) : null;
+    return `
+      ${barra("Tu cajita", "cajita-nueva")}
+      <div class="tarjeta cajita-cabeza"><span class="cajita-icono">${ico("caja", 26)}</span><div><b>${esc(p.nombre)}</b><small>${esc(p.para_que)}</small></div></div>
+      ${lista ? `<div class="lista-datos">
+        <div><small>Meta</small><b>${plata(p.meta_monto, p.meta_moneda)} ${FRECUENCIA[p.frecuencia]}</b></div>
+        <div><small>Cada uno pone</small><b>${plata(c.cuota, p.meta_moneda)}</b></div>
+        ${p.destino_persona ? `<div><small>Va para</small><b>${esc(nombreCorto(p.destino_persona))}${p.destino_pais ? ` · ${esc(p.destino_pais)}` : ""}</b></div>` : ""}
+      </div>
+      <h2>Quiénes aportan</h2>
+      ${c.participantes.map((x) => participanteHtml(x, c)).join("")}` : ""}
+      ${p.falta_saber.length ? `<div class="aviso ambar-borde"><b>${lista ? "Para afinarla, falta saber" : "Para armarla, falta saber"}</b><ul>${p.falta_saber.map((q) => `<li>${esc(q)}</li>`).join("")}</ul></div>` : ""}
+      ${lista ? `<div class="aviso"><b>Esta plata no se va a frenar.</b> Como nos contaste para qué es, reconocemos estos aportes y no los ponemos en espera.</div>
+      <button class="boton" data-accion="crear-cajita">Crear cajita</button>` : ""}
+      <button class="enlace" data-ir="cajita-nueva">Cambiar lo que escribí</button>
+      ${fuenteHtml()}`;
+  },
+
+  "cajita-vista": () => {
+    const c = cajitaAbierta();
+    const total = juntado(c);
+    const completa = c.participantes.every((x) => x.aporto);
+    const puedeEnviar = estado.opciones.paises.includes(c.destino_pais) && estado.opciones.monedas.includes(c.meta_moneda);
+    return `
+      ${barra(esc(c.nombre), "cajitas", esc(c.para_que))}
+      <div class="tarjeta">
+        <div class="fila-entre"><span class="suave">Juntado en esta ronda</span><span class="moneda">${FRECUENCIA[c.frecuencia]}</span></div>
+        <strong class="saldo-n">${plata(total, c.meta_moneda)}</strong>
+        <div class="progreso"><i style="width:${Math.min(100, (total / c.meta_monto) * 100)}%"></i></div>
+        <small class="suave">Meta: ${plata(c.meta_monto, c.meta_moneda)}${c.destino_persona ? ` · va para ${esc(nombreCorto(c.destino_persona))}${c.destino_pais ? ` en ${esc(c.destino_pais)}` : ""}` : ""}</small>
+      </div>
+      <button class="boton secundario" data-hoja="invitar">Compartir invitación</button>
+      <h2>Aportes de esta ronda</h2>
+      ${c.participantes.map((x, i) => participanteHtml(x, c, x.aporto ? `<span class="etiqueta llego">Llegó · sin pausa</span>` : `<button class="chip" data-aporte="${i}">${i === 0 ? "Aportar" : "Simular aporte"}</button>`)).join("")}
+      ${completa
+        ? puedeEnviar
+          ? `<button class="boton" data-accion="enviar-cajita">Enviar a ${esc(nombreCorto(c.destino_persona))} en ${esc(c.destino_pais)}</button>`
+          : `<div class="aviso"><b>Meta cumplida.</b> ${c.destino_persona ? `La plata queda lista para ${esc(nombreCorto(c.destino_persona))}.` : "La plata queda guardada hasta que decidan repartirla."}</div>`
+        : `<p class="ayuda-txt">Cuando lleguen todos los aportes, puedes enviar la plata desde aquí.</p>`}`;
+  },
+
   pregunta: () => {
     const { envio, texto, pidieron } = estado.mandar;
     return `
     ${barra("Antes de confirmar", "mandar")}
     ${resumenEnvioHtml()}
-    <div class="aviso"><h3>¿Alguien te pidió esta plata por mensaje o por llamada?</h3>Es tu primer envío a ${esc(envio.destinatario)}. Te lo preguntamos porque tienes la protección reforzada.</div>
+    <div class="aviso"><h3>¿Alguien te pidió esta plata por mensaje o por llamada?</h3>Es la primera vez que le mandas plata a ${esc(envio.destinatario)}. Por eso te lo preguntamos.</div>
     ${pidieron
       ? `<label class="campo"><span>Pega el chat o cuenta qué te dijeron</span><textarea data-mandar-texto placeholder="Por ejemplo: me llamó alguien que dijo ser…">${esc(texto)}</textarea></label>
          ${estado.ejemplos.some((e) => e.relato) ? `<div class="chips"><button class="chip" data-relato>Usar un ejemplo</button></div>` : ""}
@@ -279,7 +376,7 @@ const vistas = {
 
   perfil: () => `
     ${barra("Mi perfil")}
-    <div class="tarjeta quien-grande"><span class="avatar">A</span><div><b>${esc(estado.perfil.nombre)}</b><small>${estado.perfil.edad} años · <span class="tag">$ana</span></small></div></div>
+    <div class="tarjeta quien-grande"><span class="avatar">A</span><div><b>${esc(estado.perfil.nombre)}</b><small><span class="tag">$ana</span></small></div></div>
     <div class="lista">
       <button data-ir="ayuda">Centro de ayuda${ico("chevron", 16)}</button>
       <button data-hoja="igual">Datos personales${ico("chevron", 16)}</button>
@@ -297,7 +394,7 @@ const vistas = {
       <span class="insignia">Nuevo</span>
       <div class="fila-entre"><h3>Protección reforzada</h3><button class="interruptor-ios ${refuerzoActivo() ? "prendido" : ""}" data-refuerzo role="switch" aria-checked="${refuerzoActivo()}" aria-label="Protección reforzada"></button></div>
       Antes de confirmar un envío a alguien nuevo, Ojo te pregunta si alguien te pidió esa plata. Así te puede avisar aunque no pegues ningún chat.
-      <p class="motivo">${motivoRefuerzo()}</p>
+      <p class="motivo">${estado.refuerzoElegido === null ? (refuerzoActivo() ? "Viene prendida en tu cuenta. Puedes apagarla cuando quieras." : "Viene apagada. Puedes prenderla cuando quieras.") : motivoRefuerzo()}</p>
     </div>`,
 
   revisando: () => `
@@ -396,7 +493,7 @@ const vistas = {
   "resultado-pausa": () => {
     const { respuesta: r } = estado.resultado;
     const d = estado.decision;
-    if (d === "liberar") return `<div class="listo"><div class="icono">${ico("listo", 44)}</div><h3>Tu plata está liberada</h3><p>Una persona del equipo revisó tus respuestas. Ya puedes usarla. Gracias por contarnos.</p><button class="boton" data-ir="inicio">Volver al inicio</button></div>`;
+    if (d === "liberar") return `<div class="listo"><div class="icono">${ico("listo", 44)}</div><h3>Tu plata está liberada</h3><p>Una persona del equipo revisó tus respuestas. Ya puedes usarla. Gracias por contarnos.</p><button class="boton" data-ir="inicio">Volver al inicio</button><button class="enlace" data-ir="cajita-nueva">¿Juntan plata seguido? Crea una cajita compartida y no te volvemos a preguntar</button></div>`;
     const titulo = { liberar: "Gracias, ya casi está", pedir_documento: "Falta una sola cosa", revisar_persona: "Lo revisa una persona" }[r.decision_sugerida];
     const color = r.riesgo === "alto" ? "rojo" : r.decision_sugerida === "liberar" ? "verde" : "amarillo";
     return `
@@ -429,7 +526,7 @@ function tabsHtml() {
 }
 
 function hojaHtml() {
-  const h = HOJAS[estado.hoja];
+  const h = typeof HOJAS[estado.hoja] === "function" ? HOJAS[estado.hoja]() : HOJAS[estado.hoja];
   if (!h) return "";
   return `
     <div class="hoja-fondo" data-cerrar-hoja>
@@ -448,13 +545,16 @@ function hojaHtml() {
 
 function panelHtml() {
   if (estado.pantalla === "resultado-pausa") return analistaHtml();
+  if (estado.pantalla === "cajita-vista") return cumplimientoHtml(cajitaAbierta());
+  if (estado.pantalla === "resultado-cajita" && !estado.resultado.respuesta.alerta) return cumplimientoHtml(estado.resultado.respuesta);
   return `
     <div class="marca"><img src="ojo.svg" alt=""><h1>Ojo</h1></div>
-    <p class="lema">Mandar plata a otro país <b>sin sorpresas</b>: antes de confirmar ves cuánto llega, cuándo llega y si es seguro.</p>
+    <p class="lema">Juntar y mandar plata entre países <b>sin sorpresas</b>: sin cuentas congeladas, sin costos escondidos y sin estafas.</p>
     <span class="rotulo">Prototipo para el reto «Plata sin fronteras» de Belo. No es la app oficial. Datos simulados.</span>
-    <button class="momento" data-ir="mandar"><span class="n">1</span><span><b>Antes de mandar</b><em>Vive en Transferir</em><small>Ves cuánto llega con el costo total a la vista, cuándo llega por cada ruta y, si pegas el chat de quien te pidió la plata, si huele a estafa.</small></span></button>
-    <button class="momento" data-ir="pausa-aviso"><span class="n">2</span><span><b>Antes de pausar</b><em>Vive en el movimiento en espera</em><small>Si algo se frena, Ojo hace 3 preguntas en vez de congelar la cuenta y le arma al analista un resumen para decidir. La plata no se queda días sin explicación.</small></span></button>
-    <button class="momento" data-ir="soporte"><span class="n">3</span><span><b>¿Es real este mensaje?</b><em>Vive en el Centro de ayuda</em><small>Pegas el mensaje del supuesto soporte y Ojo te dice si es falso. Los estafadores aparecen justo cuando una cuenta está pausada.</small></span></button>
+    <button class="momento" data-ir="cajitas"><span class="n">1</span><span><b>Cajita compartida</b><em>Vive en Alcancías</em><small>La familia junta plata desde varios países, cada uno en su moneda. Lo cuentas en una frase, la IA arma la cajita y, como la billetera ya sabe para qué es, no la frena.</small></span></button>
+    <button class="momento" data-ir="mandar"><span class="n">2</span><span><b>Antes de mandar</b><em>Vive en Transferir</em><small>Ves cuánto llega con el costo total a la vista, cuándo llega por cada ruta y, si pegas el chat de quien te pidió la plata, si huele a estafa.</small></span></button>
+    <button class="momento" data-ir="pausa-aviso"><span class="n">3</span><span><b>Antes de pausar</b><em>Vive en el movimiento en espera</em><small>Si algo se frena, Ojo hace 3 preguntas en vez de congelar la cuenta y le arma al analista un resumen para decidir. La plata no se queda días sin explicación.</small></span></button>
+    <button class="momento" data-ir="soporte"><span class="n">4</span><span><b>¿Es real este mensaje?</b><em>Vive en el Centro de ayuda</em><small>Pegas el mensaje del supuesto soporte y Ojo te dice si es falso. Los estafadores aparecen justo cuando una cuenta está pausada.</small></span></button>
     <p class="rotulo-seccion">Persona de la demo</p>
     <div class="chips">${[67, 30].map((edad) => `<button class="chip ${estado.perfil.edad === edad ? "activo" : ""}" data-edad="${edad}">Ana, ${edad} años</button>`).join("")}</div>
     <p class="nota sin-margen">Protección reforzada <b>${refuerzoActivo() ? "prendida" : "apagada"}</b>: con ella, Ojo pregunta antes de confirmar un envío a alguien nuevo. ${motivoRefuerzo()} Se cambia en Perfil → Seguridad.</p>
@@ -466,6 +566,20 @@ function panelHtml() {
     <p class="nota">Prueba con 40 casos simulados, escritos por un agente que no vio el detector. Dos corridas, 39 de 40 en ambas.</p>
     <label class="interruptor"><input type="checkbox" data-sin-internet ${estado.sinInternet ? "checked" : ""}> Modo sin internet (usa respuestas guardadas de los ejemplos)</label>
     <p class="nota">La IA nunca mueve plata: informa, y decide una persona. <a href="/v1/">Ver la versión anterior</a></p>`;
+}
+
+function cumplimientoHtml(c) {
+  const llegados = (c.participantes || []).filter((x) => x.aporto);
+  return `
+    <div class="analista">
+      <p class="rotulo-seccion">Vista interna · equipo de cumplimiento</p>
+      <div class="titulo-a"><h3>Actividad esperada</h3><span class="riesgo bajo">Declarada</span></div>
+      <div class="dato"><small>Lo que declaró la persona</small>${esc(c.actividad_esperada)}</div>
+      <div class="dato"><small>Qué hace la billetera</small>Los aportes que coinciden con la cajita (quién, cuánto y cada cuánto) pasan sin pausa. Si llega algo distinto, Ojo hace las 3 preguntas antes de frenar nada.</div>
+      ${llegados.length ? `<div class="dato"><small>Movimientos de esta ronda</small>${llegados.map((x) => `${esc(x.nombre)}${x.pais ? ` · ${esc(x.pais)}` : ""} · ${cuotaDe(x, c)} · <span class="sugerencia">coincide</span>`).join("<br>")}</div>` : ""}
+      <p class="nota">Hoy, recibir plata de varios familiares puede terminar en una cuenta pausada. Aquí la persona lo explica una vez, antes, y con sus palabras.</p>
+      <button class="boton secundario" data-ir="inicio">Volver al inicio</button>
+    </div>`;
 }
 
 function analistaHtml() {
@@ -506,6 +620,7 @@ const CARGAR_EJEMPLO = {
   },
   soporte: (e) => (estado.soporte = { texto: e.texto, ejemploId: e.id }),
   pausa: (e) => (estado.pausa = { ejemploId: e.id, movimiento: e.movimiento, respuestas: { ...e.respuestas } }),
+  cajita: (e) => (estado.cajita = { texto: e.texto, ejemploId: e.id }),
 };
 
 document.addEventListener("click", (ev) => {
@@ -530,6 +645,28 @@ document.addEventListener("click", (ev) => {
     const e = estado.ejemplos.find((x) => x.id === d.ejemplo);
     CARGAR_EJEMPLO[e.momento](e);
     return dibujar();
+  }
+  if (d.cajita) {
+    estado.cajitaAbierta = d.cajita;
+    return ir("cajita-vista");
+  }
+  if (d.aporte) {
+    cajitaAbierta().participantes[Number(d.aporte)].aporto = true;
+    return dibujar();
+  }
+  if (d.accion === "cajita") return revisar("cajita", { texto: estado.cajita.texto }, estado.cajita.ejemploId);
+  if (d.accion === "crear-cajita") {
+    const nueva = armarCajita(estado.resultado.respuesta);
+    estado.cajitas.push(nueva);
+    estado.cajitaAbierta = nueva.id;
+    estado.cajita = { texto: "", ejemploId: null };
+    return ir("cajita-vista");
+  }
+  if (d.accion === "enviar-cajita") {
+    const c = cajitaAbierta();
+    estado.mandar = { envio: { monto: String(c.meta_monto), moneda: c.meta_moneda, destinatario: nombreCorto(c.destino_persona), pais: c.destino_pais, destinatarioNuevo: false }, texto: "", ejemploId: null, cotizacion: null, ruta: "tag", pidieron: false };
+    pedirCotizacion(0);
+    return ir("mandar");
   }
   if ("refuerzo" in d) {
     estado.refuerzoElegido = !refuerzoActivo();
@@ -598,6 +735,9 @@ document.addEventListener("input", (ev) => {
     if (continuar) continuar.textContent = el.value.trim() ? "Revisar con Ojo y continuar" : "Continuar";
     const revisarRelato = pantalla.querySelector('[data-accion="revisar-relato"]');
     if (revisarRelato) revisarRelato.disabled = !el.value.trim();
+  } else if ("cajitaTexto" in d) {
+    estado.cajita = { texto: el.value, ejemploId: null };
+    pantalla.querySelector('[data-accion="cajita"]').disabled = !el.value.trim();
   } else if ("soporteTexto" in d) {
     estado.soporte.texto = el.value;
     estado.soporte.ejemploId = null;
@@ -612,5 +752,5 @@ document.addEventListener("input", (ev) => {
   }
 });
 
-[estado.ejemplos, estado.opciones] = await Promise.all(["/api/ejemplos", "/api/opciones"].map(async (ruta) => (await fetch(ruta)).json()));
+[estado.ejemplos, estado.opciones, estado.tasas] = await Promise.all(["/api/ejemplos", "/api/opciones", "/api/tasas"].map(async (ruta) => (await fetch(ruta)).json()));
 dibujar();

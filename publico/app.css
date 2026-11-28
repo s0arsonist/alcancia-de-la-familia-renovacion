@@ -161,6 +161,27 @@ h2 { font-size: 15px; margin: 18px 0 10px; }
 .ojo-cinta img { width: 30px; height: 30px; }
 .ojo-cinta b { color: #fff; }
 
+.renglon + .renglon { margin-top: 8px; border-top: 0; }
+.cajita-cabeza { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; }
+.cajita-cabeza b { display: block; font-size: 18px; }
+.cajita-cabeza small { color: var(--suave); line-height: 1.35; display: block; margin-top: 2px; }
+.cajita-icono { width: 52px; height: 52px; border-radius: 16px; background: var(--menta-fondo); color: var(--menta); display: grid; place-items: center; }
+.lista-datos { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 18px; padding: 4px 14px; margin-bottom: 14px; }
+.lista-datos div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.lista-datos div:last-child { border-bottom: 0; }
+.lista-datos small { color: var(--suave); font-size: 13px; }
+.lista-datos b { font-size: 14px; text-align: right; }
+.aporte { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+.aporte b { display: block; font-size: 14px; }
+.aporte small { color: var(--suave); font-size: 12px; }
+.bandera { font-size: 22px; text-align: center; }
+.etiqueta.llego { background: var(--verde-fondo); color: var(--verde); }
+.progreso { height: 8px; border-radius: 4px; background: #333; overflow: hidden; margin: 2px 0 8px; }
+.progreso i { display: block; height: 100%; background: var(--menta); border-radius: 4px; transition: width .3s; }
+.aviso.ambar-borde { border-color: rgba(240, 168, 60, .45); }
+.aviso ul { margin: 6px 0 0; padding-left: 18px; }
+.listo .enlace { font-size: 13.5px; line-height: 1.4; }
+
 .cotiza { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 18px; padding: 14px; margin-bottom: 14px; }
 .cotiza-fila { display: grid; gap: 2px; }
 .cotiza-fila small { color: var(--suave); font-size: 12.5px; }

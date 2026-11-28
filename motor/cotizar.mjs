@@ -19,6 +19,8 @@ const MONEDA_DE = {
   Venezuela: "VES",
 };
 export const PAISES = Object.keys(MONEDA_DE);
+// Dónde pueden vivir quienes aportan a una cajita: los países de destino y dos más con muchos migrantes.
+export const MONEDA_DE_PARTICIPANTE = { ...MONEDA_DE, "Estados Unidos": "USD", España: "EUR" };
 export const MONEDAS_ORIGEN = ["USD", "ARS", "BRL", "COP", "MXN"];
 
 const RUTAS = [
@@ -35,7 +37,7 @@ const REINTENTO_MS = 5 * 60 * 1000;
 
 let memoria = null;
 
-async function tasas() {
+export async function tasas() {
   if (memoria && Date.now() < memoria.vence) return memoria;
   try {
     const r = await fetch(URL_TASAS, { signal: AbortSignal.timeout(4000) });

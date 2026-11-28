@@ -8,7 +8,7 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { preguntar, MOMENTOS } from "./motor/ia.mjs";
 import { armarPedido, revisarEntrada } from "./motor/pedidos.mjs";
-import { cotizar, PAISES, MONEDAS_ORIGEN } from "./motor/cotizar.mjs";
+import { cotizar, tasas, PAISES, MONEDAS_ORIGEN, MONEDA_DE_PARTICIPANTE } from "./motor/cotizar.mjs";
 import { ejemplos } from "./datos/ejemplos.mjs";
 
 const RAIZ = fileURLToPath(new URL(".", import.meta.url));
@@ -83,7 +83,11 @@ async function archivo(req, res) {
 createServer(async (req, res) => {
   try {
     if (req.method === "GET" && req.url === "/api/ejemplos") return json(res, 200, ejemplos);
-    if (req.method === "GET" && req.url === "/api/opciones") return json(res, 200, { paises: PAISES, monedas: MONEDAS_ORIGEN });
+    if (req.method === "GET" && req.url === "/api/opciones") return json(res, 200, { paises: PAISES, monedas: MONEDAS_ORIGEN, monedaDe: MONEDA_DE_PARTICIPANTE });
+    if (req.method === "GET" && req.url === "/api/tasas") {
+      const t = await tasas();
+      return json(res, 200, { porUsd: t.porUsd, fecha: t.fecha, fuente: t.fuente });
+    }
     if (req.method === "GET" && req.url.startsWith("/api/cotizar?")) return await cotizacion(req, res);
     if (req.method === "POST" && req.url === "/api/revisar") return await revisar(req, res);
     if (req.method === "GET") return await archivo(req, res);

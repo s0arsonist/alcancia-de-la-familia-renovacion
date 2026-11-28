@@ -1,6 +1,6 @@
 # Ojo
 
-Mandar plata a otro país sin sorpresas: antes de confirmar ves cuánto llega, cuándo llega y si es seguro. Y si un movimiento se frena, la billetera pregunta en vez de congelar la cuenta.
+Juntar y mandar plata entre países sin sorpresas: sin cuentas congeladas, sin costos escondidos y sin estafas. La familia junta en una cajita compartida, antes de enviar se ve cuánto llega y cuándo, y si un movimiento se frena, la billetera pregunta en vez de congelar la cuenta.
 
 Prototipo para el reto de Belo «Plata sin fronteras» del Hackathon 30X (noviembre de 2026). No es la app oficial de Belo ni usa su marca. Todos los datos son simulados.
 
@@ -18,6 +18,7 @@ Partimos de reseñas públicas de usuarios en las tiendas de apps y en sitios de
 
 | Momento | Dónde vive en la billetera | Qué ve la persona |
 | --- | --- | --- |
+| Cajita compartida | Alcancías | Varias personas juntan plata, cada una desde su país y en su moneda. La persona lo cuenta en una frase y la IA arma la cajita: meta, quiénes aportan, cada cuánto y a dónde va. Como la billetera ya sabe para qué es esa plata, los aportes no quedan en espera |
 | Antes de mandar | Transferir | Cuánto llega con el costo total («de cada 100 que mandas, llegan 99,50»), cuándo llega por cada ruta y, si pega el chat de quien le pidió la plata, si huele a estafa y por qué |
 | Antes de pausar | Un movimiento en espera | Tres preguntas en vez de una cuenta congelada. La IA arma un resumen para el analista, que es quien decide |
 | ¿Es real este mensaje? | Centro de ayuda | Pega el mensaje del supuesto soporte y sabe si es falso, con las razones |
@@ -78,7 +79,7 @@ Hay que leer estos números con cuidado. Los casos son inventados y los escribi�
 - `motor/esquemas.mjs`: la forma fija de cada respuesta. El servidor la valida antes de mostrarla.
 - `motor/ia.mjs`: llama a Claude y devuelve la respuesta ya validada.
 - `motor/pedidos.mjs`: arma el pedido. El texto pegado va entre marcas para que la IA lo trate como material y no como órdenes.
-- `motor/cotizar.mjs`: calcula cuánto llega y cuándo por cada ruta.
+- `motor/cotizar.mjs`: calcula cuánto llega y cuándo por cada ruta, y da las tasas con las que la cajita muestra cada aporte en la moneda de quien lo pone.
 - `publico/`: las pantallas, en HTML, CSS y JavaScript sin dependencias.
 - `datos/`: ejemplos de la demo, respuestas guardadas, tasas guardadas y casos de prueba.
 
@@ -88,3 +89,4 @@ Hay que leer estos números con cuidado. Los casos son inventados y los escribi�
 - La prueba usa casos inventados y son pocos. No dice cómo se comportaría con usuarios reales.
 - Una revisión de la IA tarda entre 5 y 25 segundos.
 - No lee capturas de pantalla; hay que pegar el texto.
+- En la cajita, los aportes de los demás se simulan con un botón, y la prueba de 40 casos no la cubre.

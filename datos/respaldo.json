@@ -239,5 +239,72 @@
       "Pregunta algo que solo tu nieto sabe. Evita decirle tú el nombre o los datos.",
       "Espera antes de enviar. Una autoridad real no cobra por teléfono para soltar a alguien."
     ]
+  },
+  "cajita-mama": {
+    "nombre": "Cuidando a mamá",
+    "para_que": "Juntar plata cada mes para el tratamiento de la mamá.",
+    "meta_monto": 600,
+    "meta_moneda": "USD",
+    "frecuencia": "mensual",
+    "participantes": [
+      {
+        "nombre": "Tú",
+        "pais": "Colombia"
+      },
+      {
+        "nombre": "Luis",
+        "pais": "Chile"
+      },
+      {
+        "nombre": "Mari",
+        "pais": "Estados Unidos"
+      }
+    ],
+    "destino_persona": "Yoli",
+    "destino_pais": "Venezuela",
+    "actividad_esperada": "Tres hermanos que viven en Colombia, Chile y Estados Unidos aportan cada mes, entre todos juntan unos 600 dólares, y la plata sale a su hermana Yoli en Venezuela para pagar el tratamiento de su mamá.",
+    "falta_saber": [],
+    "alerta": ""
+  },
+  "cajita-natillera": {
+    "nombre": "Natillera de la obra",
+    "para_que": "Ahorrar entre compañeros de la obra y repartir en partes iguales en diciembre.",
+    "meta_monto": 300000,
+    "meta_moneda": "COP",
+    "frecuencia": "quincenal",
+    "participantes": [
+      {
+        "nombre": "Tú",
+        "pais": "Colombia"
+      },
+      {
+        "nombre": "Participante 2",
+        "pais": "Colombia"
+      },
+      {
+        "nombre": "Participante 3",
+        "pais": "Colombia"
+      },
+      {
+        "nombre": "Participante 4",
+        "pais": "Colombia"
+      },
+      {
+        "nombre": "Participante 5",
+        "pais": "Colombia"
+      },
+      {
+        "nombre": "Participante 6",
+        "pais": "Colombia"
+      }
+    ],
+    "destino_persona": "",
+    "destino_pais": "",
+    "actividad_esperada": "Seis compañeros de obra en Medellín, Colombia, aportan 50 mil pesos colombianos cada uno cada quincena (300 mil en total por ronda) y en diciembre se reparte todo en partes iguales entre ellos.",
+    "falta_saber": [
+      "¿Cómo se llaman tus 5 compañeros?",
+      "¿Qué día de diciembre van a repartir la plata?"
+    ],
+    "alerta": ""
   }
 }
