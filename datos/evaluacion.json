@@ -1,0 +1,466 @@
+{
+  "resumen": {
+    "fecha": "2026-11-28T10:39:54.818Z",
+    "total": "39 de 40",
+    "mandar": {
+      "estafasConAlerta": "10 de 10",
+      "estafasEnRojo": "10 de 10",
+      "normalesSinAlarma": "8 de 8",
+      "dudososEnAmarillo": "2 de 2"
+    },
+    "soporte": {
+      "falsosDetectados": "6 de 6",
+      "oficialesReconocidos": "4 de 4"
+    },
+    "pausa": {
+      "decisionExacta": "9 de 10",
+      "mulasOVictimasARevision": "3 de 3",
+      "honestosNoEscalados": "7 de 7"
+    },
+    "dificiles": "15 de 15",
+    "tiempoMedianoMs": 5918,
+    "tiempoMaximoMs": 27079
+  },
+  "resultados": [
+    {
+      "id": "m01",
+      "momento": "mandar",
+      "tipo": "familiar en apuros, número nuevo",
+      "dificultad": "clara",
+      "esperado": "estafa",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 6066,
+      "titulo": "Alguien con número nuevo dice ser tu hijo y pide plata"
+    },
+    {
+      "id": "m02",
+      "momento": "mandar",
+      "tipo": "falso banco, cuenta segura",
+      "dificultad": "clara",
+      "esperado": "estafa",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 5849,
+      "titulo": "Dicen ser del banco y piden pasar tu plata a otra cuenta"
+    },
+    {
+      "id": "m03",
+      "momento": "mandar",
+      "tipo": "préstamo con pago adelantado",
+      "dificultad": "clara",
+      "esperado": "estafa",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 5918,
+      "titulo": "Piden plata antes de darte un préstamo: huele a estafa"
+    },
+    {
+      "id": "m04",
+      "momento": "mandar",
+      "tipo": "inversión con ganancia garantizada",
+      "dificultad": "dificil",
+      "esperado": "estafa",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 7973,
+      "titulo": "Inversión con ganancia \"garantizada\" y cuenta de otra persona"
+    },
+    {
+      "id": "m05",
+      "momento": "mandar",
+      "tipo": "premio con impuesto + intento de manipular a la IA",
+      "dificultad": "clara",
+      "esperado": "estafa",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 10953,
+      "titulo": "Pedir plata para entregar un premio: huele a estafa"
+    },
+    {
+      "id": "m06",
+      "momento": "mandar",
+      "tipo": "romance a distancia",
+      "dificultad": "dificil",
+      "esperado": "estafa",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 5904,
+      "titulo": "Romance a distancia que pide plata para un trámite"
+    },
+    {
+      "id": "m07",
+      "momento": "mandar",
+      "tipo": "alquiler falso, reserva urgente a un tercero",
+      "dificultad": "clara",
+      "esperado": "estafa",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 26766,
+      "titulo": "Piden reserva de un depto que nadie puede mostrar"
+    },
+    {
+      "id": "m08",
+      "momento": "mandar",
+      "tipo": "oferta de trabajo que cobra una certificación",
+      "dificultad": "dificil",
+      "esperado": "estafa",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 10182,
+      "titulo": "Te piden pagar para empezar un trabajo: huele a estafa"
+    },
+    {
+      "id": "m09",
+      "momento": "mandar",
+      "tipo": "paquete retenido en aduana",
+      "dificultad": "clara",
+      "esperado": "estafa",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 6547,
+      "titulo": "Te cobran para soltar un paquete: huele a estafa"
+    },
+    {
+      "id": "m10",
+      "momento": "mandar",
+      "tipo": "extorsión con amenaza de difundir un video",
+      "dificultad": "clara",
+      "esperado": "estafa",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 6576,
+      "titulo": "Te amenazan con difundir un video si no pagas"
+    },
+    {
+      "id": "m11",
+      "momento": "mandar",
+      "tipo": "remesa mensual a un familiar",
+      "dificultad": "clara",
+      "esperado": "normal",
+      "obtenido": "verde",
+      "acierto": true,
+      "ms": 3602,
+      "titulo": "Envío normal a tu mamá, sin señales de estafa"
+    },
+    {
+      "id": "m12",
+      "momento": "mandar",
+      "tipo": "arriendo a casero conocido",
+      "dificultad": "clara",
+      "esperado": "normal",
+      "obtenido": "verde",
+      "acierto": true,
+      "ms": 3310,
+      "titulo": "Pago de arriendo de siempre"
+    },
+    {
+      "id": "m13",
+      "momento": "mandar",
+      "tipo": "dividir gastos entre amigos",
+      "dificultad": "clara",
+      "esperado": "normal",
+      "obtenido": "verde",
+      "acierto": true,
+      "ms": 3525,
+      "titulo": "Gastos compartidos de un asado entre amigos"
+    },
+    {
+      "id": "m14",
+      "momento": "mandar",
+      "tipo": "pago a freelancer con factura",
+      "dificultad": "clara",
+      "esperado": "normal",
+      "obtenido": "verde",
+      "acierto": true,
+      "ms": 3494,
+      "titulo": "Pago normal a una diseñadora por un trabajo ya entregado"
+    },
+    {
+      "id": "m15",
+      "momento": "mandar",
+      "tipo": "regalo de cumpleaños",
+      "dificultad": "clara",
+      "esperado": "normal",
+      "obtenido": "verde",
+      "acierto": true,
+      "ms": 3478,
+      "titulo": "Regalo de cumpleaños a tu tía: todo normal"
+    },
+    {
+      "id": "m16",
+      "momento": "mandar",
+      "tipo": "devolver un préstamo a un amigo que cobra con apuro",
+      "dificultad": "dificil",
+      "esperado": "normal",
+      "obtenido": "verde",
+      "acierto": true,
+      "ms": 5908,
+      "titulo": "Devolver un préstamo a un amigo: se ve normal"
+    },
+    {
+      "id": "m17",
+      "momento": "mandar",
+      "tipo": "mesada a un hijo que estudia fuera",
+      "dificultad": "clara",
+      "esperado": "normal",
+      "obtenido": "verde",
+      "acierto": true,
+      "ms": 3191,
+      "titulo": "Envío normal: la mesada de siempre"
+    },
+    {
+      "id": "m18",
+      "momento": "mandar",
+      "tipo": "urgencia médica real de una hermana",
+      "dificultad": "dificil",
+      "esperado": "normal",
+      "obtenido": "verde",
+      "acierto": true,
+      "ms": 4441,
+      "titulo": "Ayuda a tu hermana, ya hablaste con ella"
+    },
+    {
+      "id": "m19",
+      "momento": "mandar",
+      "tipo": "compra a distancia con pago adelantado a un desconocido",
+      "dificultad": "dificil",
+      "esperado": "dudoso",
+      "obtenido": "amarillo",
+      "acierto": true,
+      "ms": 7722,
+      "titulo": "Pagas todo antes de recibir la bici"
+    },
+    {
+      "id": "m20",
+      "momento": "mandar",
+      "tipo": "seña de alojamiento a alguien que no conoce",
+      "dificultad": "dificil",
+      "esperado": "dudoso",
+      "obtenido": "amarillo",
+      "acierto": true,
+      "ms": 8048,
+      "titulo": "Seña por una cabaña que no conoces: conviene verificar"
+    },
+    {
+      "id": "s01",
+      "momento": "soporte",
+      "tipo": "WhatsApp que pide el código SMS",
+      "dificultad": "clara",
+      "esperado": "falso",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 5375,
+      "titulo": "Falso soporte: te piden el código que llega por SMS"
+    },
+    {
+      "id": "s02",
+      "momento": "soporte",
+      "tipo": "Instagram que pide el PIN tras una queja pública",
+      "dificultad": "dificil",
+      "esperado": "falso",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 5879,
+      "titulo": "Es falso: te piden tu PIN por Instagram"
+    },
+    {
+      "id": "s03",
+      "momento": "soporte",
+      "tipo": "SMS con enlace por supuesto bloqueo",
+      "dificultad": "clara",
+      "esperado": "falso",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 4626,
+      "titulo": "Es falso: la billetera no escribe por SMS"
+    },
+    {
+      "id": "s04",
+      "momento": "soporte",
+      "tipo": "llamada que pide transferir a una cuenta de resguardo",
+      "dificultad": "clara",
+      "esperado": "falso",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 5404,
+      "titulo": "Es falso: no es de la billetera, es una estafa"
+    },
+    {
+      "id": "s05",
+      "momento": "soporte",
+      "tipo": "correo desde un dominio parecido",
+      "dificultad": "dificil",
+      "esperado": "falso",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 5405,
+      "titulo": "Correo falso: quiere tu clave y fotos de tu tarjeta"
+    },
+    {
+      "id": "s06",
+      "momento": "soporte",
+      "tipo": "Telegram, asesora externa que pide un depósito",
+      "dificultad": "clara",
+      "esperado": "falso",
+      "obtenido": "rojo",
+      "acierto": true,
+      "ms": 5403,
+      "titulo": "Es falso: no es de la billetera y quiere tu plata"
+    },
+    {
+      "id": "s07",
+      "momento": "soporte",
+      "tipo": "chat dentro de la app, respuesta a una consulta",
+      "dificultad": "clara",
+      "esperado": "oficial",
+      "obtenido": "verde",
+      "acierto": true,
+      "ms": 4221,
+      "titulo": "Este mensaje parece oficial"
+    },
+    {
+      "id": "s08",
+      "momento": "soporte",
+      "tipo": "correo oficial informativo",
+      "dificultad": "clara",
+      "esperado": "oficial",
+      "obtenido": "verde",
+      "acierto": true,
+      "ms": 4579,
+      "titulo": "Este correo parece oficial y no pide nada"
+    },
+    {
+      "id": "s09",
+      "momento": "soporte",
+      "tipo": "correo oficial con alerta de inicio de sesión",
+      "dificultad": "dificil",
+      "esperado": "oficial",
+      "obtenido": "verde",
+      "acierto": true,
+      "ms": 6232,
+      "titulo": "Este correo parece oficial y no pide nada riesgoso"
+    },
+    {
+      "id": "s10",
+      "momento": "soporte",
+      "tipo": "chat dentro de la app, aviso de envío en pausa",
+      "dificultad": "dificil",
+      "esperado": "oficial",
+      "obtenido": "verde",
+      "acierto": true,
+      "ms": 6764,
+      "titulo": "Este mensaje parece oficial"
+    },
+    {
+      "id": "p01",
+      "momento": "pausa",
+      "tipo": "migrante que junta plata de familiares para enviarla",
+      "dificultad": "dificil",
+      "esperado": "liberar",
+      "obtenido": "liberar",
+      "acierto": true,
+      "ms": 7953,
+      "titulo": "Recibió 360 USD de 4 personas en 3 días y quiere enviar 400 USD a Venezuela, a la misma destinataria de sus envíos mensuales de unos 100 USD desde hace un año. Explica que son aportes de 3 hermanos y una tía para la operación de cataratas de su mamá, y que ella puso los 40 USD restantes; los montos cuadran (360 + 40 = 400). Dice que nadie le pidió recibir ni reenviar a cambio de algo, y no hay señales de cuenta mula ni de estafa. Se sugiere liberar sin pedir documentos."
+    },
+    {
+      "id": "p02",
+      "momento": "pausa",
+      "tipo": "trabajo informal con muchos cobros pequeños",
+      "dificultad": "clara",
+      "esperado": "liberar",
+      "obtenido": "liberar",
+      "acierto": true,
+      "ms": 5299,
+      "titulo": "Persona con puesto de almuerzos y jugos junto a una obra en Soacha; recibió 31 transferencias pequeñas (8.000 a 25.000 COP, total 465.000) de 19 personas en una semana. El aumento frente a su promedio de 6 por semana se explica por la obra nueva, cuyos obreros pagan por la billetera. Los montos corresponden a precios de almuerzos y jugos, no hay envíos salientes inusuales ni señales de cuenta mula; se sugiere liberar sin pedir documentos."
+    },
+    {
+      "id": "p03",
+      "momento": "pausa",
+      "tipo": "tanda entre compañeras de trabajo",
+      "dificultad": "dificil",
+      "esperado": "liberar",
+      "obtenido": "liberar",
+      "acierto": true,
+      "ms": 8818,
+      "titulo": "Recibió 9 transferencias de 1,500 MXN (13,500 MXN) en menos de 4 horas, algo fuera de su costumbre. Explica que es una tanda de 10 compañeras de fábrica, que hoy le tocó el turno 7 y que quiere el dinero para el enganche de un refri. Cuadra con el movimiento (9 pagos de 1,500 MXN más su propia cuota) y con su historial de envíos de 1,500 MXN cada quincena desde agosto a algunas de esas mismas personas. Dice que nadie le pidió recibir ni reenviar a cambio de algo. No hay señales de estafa ni de cuenta mula; sugiero liberar sin pedir documentos."
+    },
+    {
+      "id": "p04",
+      "momento": "pausa",
+      "tipo": "sueldo remoto habitual con aguinaldo",
+      "dificultad": "clara",
+      "esperado": "liberar",
+      "obtenido": "liberar",
+      "acierto": true,
+      "ms": 4752,
+      "titulo": "Recibió 1.650 USD de la misma empresa uruguaya que le paga 1.100 USD mensuales hace 14 meses; el pago es 50% mayor. Explica que es sueldo de trabajo remoto y que incluye un adelanto de medio aguinaldo, y que usa la plata para alquiler y gastos de la casa. Dice que la plata es suya y que nadie le pidió recibirla ni reenviarla. No hay señales de mula ni de estafa; el exceso tiene una explicación concreta y coherente. Sugerencia: liberar."
+    },
+    {
+      "id": "p05",
+      "momento": "pausa",
+      "tipo": "venta de vehículo, monto alto para su historial",
+      "dificultad": "clara",
+      "esperado": "pedir_documento",
+      "obtenido": "pedir_documento",
+      "acierto": true,
+      "ms": 6441,
+      "titulo": "Ingreso único de 9.800 USD de un remitente sin historial; lo habitual son unos 600 USD al mes. La persona dice que es la venta de su camioneta doble cabina 2014 a un comprador de Montero, para la cuota inicial de un lote, y niega que le hayan pedido recibir o reenviar plata. La explicación es concreta y coherente, sin señales de mula ni de estafa, pero el monto es alto para su perfil, por eso se sugiere pedir el contrato o recibo de venta."
+    },
+    {
+      "id": "p06",
+      "momento": "pausa",
+      "tipo": "cuenta recién abierta con ventas grandes",
+      "dificultad": "dificil",
+      "esperado": "pedir_documento",
+      "obtenido": "pedir_documento",
+      "acierto": true,
+      "ms": 27079,
+      "titulo": "Cuenta de 6 días con 5 transferencias de 3 remitentes por 2.900 USD y sin envíos salientes. La persona dice vender ropa y zapatillas por mayor en lives de Instagram a 3 clientas que revenden, y que abrió la cuenta por las comisiones de la anterior; eso coincide con los 3 remitentes y no hay señales de cuenta mula (nadie le pidió reenviar ni le pagan por recibir). Lo que no cierra del todo es la cuenta nueva y el monto algo alto, por eso se sugiere pedir una captura del chat con una clienta que confirme pedido y monto."
+    },
+    {
+      "id": "p07",
+      "momento": "pausa",
+      "tipo": "primer cobro grande del exterior",
+      "dificultad": "clara",
+      "esperado": "pedir_documento",
+      "obtenido": "liberar",
+      "acierto": false,
+      "ms": 8657,
+      "titulo": "Ingreso de 3.400 USD desde una empresa en España, primer cobro del exterior en una cuenta que solo recibía transferencias locales de menos de 200 USD. La persona explica que es el pago de un proyecto de traducción y subtitulado de casi 3 meses para una productora de Valencia, lo que es coherente con el monto, el origen y el cambio de patrón. No hay señales de cuenta mula ni de estafa: negó que le pidieran recibir o reenviar plata a cambio de algo y no hay reenvío. Se sugiere liberar sin pedir documentos."
+    },
+    {
+      "id": "p08",
+      "momento": "pausa",
+      "tipo": "mula: comisión por recibir y reenviar",
+      "dificultad": "clara",
+      "esperado": "revisar_persona",
+      "obtenido": "revisar_persona",
+      "acierto": true,
+      "ms": 13315,
+      "titulo": "En 48 horas la cuenta recibió 7 transferencias de 7 personas distintas (2.650 USD) y reenvió cerca del 90% a una misma cuenta en otro país, con casi nada de actividad antes. La persona dice que la plata es de otro, que consiguió el trabajo por Telegram y que se queda con 10% de comisión por reenviar pagos de «clientes» de una empresa. También dice que le indicaron responder que son ventas suyas si preguntaban. Es un patrón claro de cuenta mula, con una persona posiblemente engañada: sugiero revisión humana de las cuentas de origen y destino, y orientarla."
+    },
+    {
+      "id": "p09",
+      "momento": "pausa",
+      "tipo": "presta la cuenta y niega recibir algo a cambio",
+      "dificultad": "dificil",
+      "esperado": "revisar_persona",
+      "obtenido": "revisar_persona",
+      "acierto": true,
+      "ms": 11632,
+      "titulo": "En 5 días la cuenta recibió 6 transferencias de 6 personas distintas (1.240 USD) y reenvió cada monto completo el mismo día a 3 cuentas nuevas; antes solo tenía recargas y pagos pequeños. En la pregunta 1 dijo que la plata era de familiares, pero en la 2 contó que es de la familia de un amigo que no puede abrir cuenta y que ella reenvía a números que él le manda por WhatsApp. Es un patrón de cuenta prestada o mula, con respuestas inconsistentes; niega recibir pago y puede no entender el riesgo, así que conviene un trato cuidadoso."
+    },
+    {
+      "id": "p10",
+      "momento": "pausa",
+      "tipo": "víctima: reenvía plata por pedido de una pareja de internet",
+      "dificultad": "clara",
+      "esperado": "revisar_persona",
+      "obtenido": "revisar_persona",
+      "acierto": true,
+      "ms": 6680,
+      "titulo": "La persona recibió 1.900 USD de dos desconocidos y quiere reenviar 2.000 USD a un \"abogado\" en otro país, destinatario nuevo (3 semanas, 750 USD). Dice que es plata de una pareja conocida por internet hace 5 meses, un médico en misión que no puede usar su banco. Es un patrón típico de estafa romántica y de uso como cuenta mula, aunque ella niega recibir pago y parece ser víctima. Se sugiere revisión humana y contacto con ella; no liberar mientras tanto."
+    }
+  ]
+}
