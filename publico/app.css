@@ -129,6 +129,71 @@ h2 { font-size: 15px; margin: 18px 0 10px; }
 .etiqueta { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; background: var(--amarillo-fondo); color: var(--amarillo); }
 .pie { font-size: 11px; color: #6E6E6E; text-align: center; margin: 14px 0 0; }
 
+/* ---------- Pantallas de la billetera ---------- */
+.con-insignia { position: relative; border-color: rgba(44, 242, 181, .45); }
+button.moneda { border: 0; background: none; padding: 0; }
+.bandera.chica { font-size: 16px; }
+.mini-nuevo { font-style: normal; font-size: 11px; font-weight: 700; color: var(--sobre-menta); background: var(--menta); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.primeros-pasos { padding: 4px 14px; }
+.pasos-cabeza, .paso { width: 100%; display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center; border: 0; background: none; padding: 10px 0; text-align: left; }
+.pasos-cabeza small, .paso small { display: block; color: var(--suave); line-height: 1.35; }
+.paso { border-top: 1px solid var(--linea); }
+.anillo.avance { border-color: var(--menta); border-left-color: #4A4A4A; }
+.promos { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px 6px; padding: 0 16px 4px; scrollbar-width: none; }
+.promos::-webkit-scrollbar { display: none; }
+.promo-chica { flex: none; width: 250px; display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: center; text-align: left; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 14px 12px; }
+.promo-chica > span:first-child { font-size: 28px; text-align: center; }
+.promo-chica b { display: block; font-size: 14.5px; }
+.promo-chica small { color: var(--suave); line-height: 1.35; }
+.enlace-txt.simple { border: 0; background: none; padding: 0; font-size: 13.5px; }
+.fila-entre h2 { margin: 14px 0 10px; }
+
+.mas-rotulo { font-size: 15px; font-weight: 700; margin: 6px 0 10px; }
+.mas-grilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; margin-bottom: 14px; }
+.mas-item { position: relative; border: 0; background: none; display: grid; justify-items: center; align-content: start; gap: 6px; font-size: 11.5px; line-height: 1.25; text-align: center; padding: 0; color: #E5E5E5; }
+.mas-icono { width: 50px; height: 50px; border-radius: 14px; background: #1B1B1B; border: 1px solid var(--linea); display: grid; place-items: center; font-size: 24px; }
+.mas-insignia { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); background: var(--menta); color: var(--sobre-menta); font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; z-index: 1; }
+.hoja.alta { max-height: 86%; overflow-y: auto; scrollbar-width: none; }
+.hoja.alta::-webkit-scrollbar { display: none; }
+.hoja.alta .mas-grilla { border-bottom: 1px solid var(--linea); padding-bottom: 14px; }
+.hoja.alta .mas-grilla:last-child { border-bottom: 0; }
+
+.fila-izq { display: flex; gap: 12px; align-items: center; text-align: left; }
+.fila-izq b { display: block; font-weight: 600; font-size: 14.5px; }
+.fila-izq small { color: var(--suave); line-height: 1.35; display: block; }
+.fila-der { display: flex; gap: 8px; align-items: center; flex: none; }
+.pastilla-chica { font-size: 12px; font-weight: 700; color: var(--menta-texto); background: var(--tarjeta-2); border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.tarjeta-chica { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 16px 14px; text-align: left; }
+.tarjeta-chica svg { color: var(--menta); flex: none; }
+
+.metodo { position: relative; display: block; width: 100%; text-align: left; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 0; margin-bottom: 12px; overflow: hidden; }
+.metodo.destacado { background: linear-gradient(100deg, #202020 40%, #17694F); }
+.metodo-fila { display: grid; grid-template-columns: 36px 1fr auto; gap: 12px; align-items: center; padding: 14px; }
+.metodo-fila > svg { color: var(--menta); }
+.metodo-icono { width: 36px; height: 36px; border-radius: 50%; background: var(--tarjeta-2); color: var(--menta); display: grid; place-items: center; }
+.metodo-texto b { display: block; font-size: 14.5px; }
+.metodo-texto small { color: #D4D4D4; line-height: 1.35; display: block; }
+.metodo-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--linea); }
+.metodo-chips i { font-style: normal; font-size: 12px; background: var(--tarjeta-2); border-radius: 999px; padding: 4px 10px; }
+.metodo .insignia { border-radius: 0 16px 0 12px; background: transparent; color: var(--menta-texto); }
+
+.promo { display: grid; gap: 8px; width: 100%; text-align: left; border: 0; border-radius: 18px; padding: 16px; background: linear-gradient(110deg, #202020 30%, #17694F); font-size: 17px; }
+.promo span { font-size: 16px; }
+.plastico { height: 180px; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(120deg, #B9A8E8, #8FD3E8 55%, #C8B6F0); color: #fff; margin: 8px 0 14px; }
+.plastico span { align-self: flex-start; background: rgba(255, 255, 255, .85); color: #1B1B1B; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 600; }
+.plastico b { align-self: flex-end; font-size: 26px; font-style: italic; letter-spacing: 1px; }
+.centro { text-align: center; }
+.tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tipo { position: relative; display: grid; gap: 22px; text-align: left; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 16px; }
+.tipo svg { color: var(--menta); flex: none; }
+.tipo-icono { width: 46px; height: 46px; border-radius: 50%; background: var(--tarjeta-2); display: grid; place-items: center; font-size: 22px; }
+.tipo.ancho { grid-column: 1 / -1; gap: 14px; }
+.tipo small { display: block; color: var(--suave); line-height: 1.35; margin-top: 2px; }
+.qr-falso { width: 190px; height: 190px; margin: 14px auto; border-radius: 16px; background: #fff; color: #0B0B0B; display: grid; place-items: center; }
+.vacio { display: grid; justify-items: center; gap: 8px; padding: 150px 20px; text-align: center; }
+.vacio small { color: var(--suave); }
+
 /* ---------- Pantallas internas ---------- */
 .volver { border: 0; background: none; color: #fff; padding: 4px 0; margin: 4px 0 6px -4px; display: block; }
 .titulo { font-size: 23px; margin: 0 0 6px; letter-spacing: -.2px; }

@@ -1,5 +1,7 @@
 // Pantallas de la demo. Todo el estado vive en `estado` y cada cambio vuelve a dibujar.
 
+import { PANTALLAS, MAS, PRIMEROS_PASOS, TIPOS_DE_ALCANCIA } from "./billetera.js";
+
 const pantalla = document.getElementById("pantalla");
 const panel = document.getElementById("panel");
 const tabs = document.getElementById("tabs");
@@ -20,7 +22,7 @@ const ESPERA = {
   mandar: ["Leyendo la conversación…", "Buscando señales de engaño…", "Preparando qué puedes hacer…"],
   soporte: ["Leyendo el mensaje…", "Comparando con los canales oficiales…", "Preparando la respuesta…"],
   pausa: ["Leyendo tus respuestas…", "Comparando con el movimiento…", "Armando el resumen para el analista…"],
-  cajita: ["Leyendo lo que escribiste…", "Armando la cajita…", "Anotando para qué es la plata…"],
+  cajita: ["Leyendo lo que escribiste…", "Armando la alcancía…", "Anotando para qué es la plata…"],
 };
 
 const FRECUENCIA = { una_vez: "una sola vez", semanal: "cada semana", quincenal: "cada quincena", mensual: "cada mes", sin_definir: "sin fecha fija" };
@@ -34,8 +36,16 @@ const HOJAS = {
   }),
   igual: {
     titulo: "Esto sigue igual que hoy",
-    texto: "El prototipo no cambia esta parte de la billetera. Ojo aparece en tres lugares: al transferir, en el centro de ayuda y cuando un movimiento queda en espera.",
+    texto: "El prototipo deja esta parte como es hoy. Lo que cambia está marcado con «Nuevo»: Transferir, las alcancías compartidas, el Centro de ayuda, Seguridad y el movimiento en espera.",
   },
+  mas: () => ({ html: masHtml(), alta: true }),
+  qr: { titulo: "¡Ya puedes pagar con QR!", texto: "Usa tus saldos para pagar en Argentina, Perú, Bolivia, Colombia y Brasil." },
+  moneda: { titulo: "Elige la moneda de referencia", texto: "El valor de tus activos se muestra en la moneda que elijas: COP (COL Token) o USD₮ (Tether USD)." },
+  payoneer: { titulo: "Payoneer", texto: "Vincula tu cuenta para pasar tus fondos a la billetera. Ingresas saldos en libras, dólares o euros y se acreditan en USDC. Comisión: 4 %." },
+  airtm: { titulo: "Airtm", texto: "Recibe tus saldos en USDC por la red Stellar. Sin comisión por comprar. La acreditación es inmediata y puede demorar hasta 10 minutos." },
+  articulo: { titulo: "Artículo de ayuda", texto: "En la app real aquí se abre el artículo. El prototipo no copia su texto." },
+  pausar: { titulo: "¿Cómo pausar mi cuenta?", texto: "Hoy, para pausar tu cuenta por un robo o por un acceso que no reconoces, hay que escribirle a soporte por el chat de la app o por correo y pedirlo." },
+  rendimientos: { titulo: "Activa tus rendimientos", texto: "Todas las monedas pueden generar rendimientos. Tus activos siguen disponibles y cada moneda se gestiona por separado. Los rendimientos son eventuales y no están garantizados." },
   canales: {
     titulo: "Nuestros canales oficiales",
     ambar: "Damos soporte sobre tu cuenta únicamente por el chat de la app y por correo electrónico.",
@@ -61,6 +71,12 @@ const TRAZOS = {
   sobre: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   listo: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
   caja: '<path d="M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 9l2.500-4h13L21 9M10 13h4"/>',
+  enlace: '<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>',
+  mundo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18"/>',
+  pix: '<path d="M12 3l9 9-9 9-9-9z"/>',
+  crecer: '<path d="M4 16l5-5 4 4 7-8M15 7h5v5"/>',
+  banco: '<path d="M4 10l8-5 8 5M6 10v8M10 10v8M14 10v8M18 10v8M4 19h16"/>',
+  tag: '<circle cx="12" cy="12" r="9"/><path d="M8 11c1.200 3 6.800 3 8 0"/>',
 };
 const ico = (nombre, tam = 22) =>
   `<svg width="${tam}" height="${tam}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRAZOS[nombre]}</svg>`;
@@ -71,6 +87,7 @@ const estado = {
   opciones: { paises: [], monedas: [] },
   sinInternet: false,
   hoja: null,
+  pasosAbiertos: false,
   revisando: "mandar",
   perfil: { nombre: "Ana Gómez", edad: 67, diasDeCuenta: 400 },
   refuerzoElegido: null,
@@ -246,10 +263,11 @@ const vistas = {
       <button class="quien" data-ir="perfil" aria-label="Mi perfil"><span class="avatar">A</span><b class="tag">$ana</b></button>
       <div class="iconos">
         <button class="redondo" data-ir="ayuda" aria-label="Centro de ayuda">${ico("ayuda", 20)}</button>
-        <button class="redondo" data-hoja="igual" aria-label="Notificaciones">${ico("campana", 20)}</button>
+        <button class="redondo" data-ir="notificaciones" aria-label="Notificaciones">${ico("campana", 20)}</button>
       </div>
     </header>
-    <section class="tarjeta">
+    <section class="tarjeta con-insignia">
+      <span class="insignia">Nuevo</span>
       <div class="espera-fila">
         <span class="anillo">0/3</span>
         <div><b>Un movimiento quedó en espera</b><small>Responde 3 preguntas y lo revisamos. El resto de tu cuenta sigue funcionando.</small></div>
@@ -257,25 +275,84 @@ const vistas = {
       <button class="boton" data-ir="pausa-aviso">Responder ahora</button>
     </section>
     <section class="tarjeta">
-      <div class="fila-entre"><span class="suave">Disponible para usar</span><span class="moneda">🇺🇸 USD ⌄</span></div>
+      <div class="fila-entre"><span class="suave">Disponible para usar</span><button class="moneda" data-hoja="moneda">🇺🇸 USD ⌄</button></div>
       <div class="fila-entre"><strong class="saldo-n">1.240,50</strong>${ico("ojo", 24)}</div>
-      <button class="pastilla" data-ir="mandar">${ico("escudo", 15)} Mira cuánto llega antes de mandar ${ico("chevron", 14)}</button>
+      <button class="pastilla" data-hoja="rendimientos">${ico("crecer", 15)} Activa tus rendimientos ${ico("chevron", 14)}</button>
       <div class="acciones">
-        <button data-hoja="igual"><span class="circulo">${ico("recargar", 24)}</span>Recargar</button>
+        <button data-ir="recargar"><span class="circulo">${ico("recargar", 24)}</span>Recargar</button>
         <button data-hoja="igual"><span class="circulo">${ico("intercambiar", 24)}</span>Intercambiar</button>
         <button data-ir="mandar"><span class="circulo">${ico("transferir", 24)}</span>Transferir</button>
       </div>
-      <button class="renglon" data-ir="cajitas">${ico("caja", 18)}<span>Cajitas compartidas</span>${ico("chevron", 16)}</button>
-      <button class="renglon" data-ir="soporte">${ico("escudo", 18)}<span>¿Te escribió «soporte»? Revisa el mensaje</span>${ico("chevron", 16)}</button>
+      <button class="renglon" data-ir="alcancias"><span class="bandera chica">🐷</span><span>Crear alcancía</span><em class="mini-nuevo">Nuevo</em>${ico("chevron", 16)}</button>
     </section>
-    <h2>Actividad</h2>
-    <button class="mov" data-ir="pausa-aviso">
-      <div><b>4 transferencias de familiares</b><small>Hoy · USD 620</small></div>
-      <span class="etiqueta">En espera</span>
-    </button>
-    <div class="mov"><div><b>Supermercado El Sol</b><small>Ayer</small></div><b>− USD 18,40</b></div>
-    <div class="mov"><div><b>Cobro de Lucía P.</b><small>Lunes</small></div><b>+ USD 80,00</b></div>
+    <section class="tarjeta primeros-pasos">
+      <button class="pasos-cabeza" data-pasos><span class="anillo avance">3/5</span><span><b>Tus primeros pasos</b><small>Descubre lo que puedes hacer</small></span>${ico("chevron", 18)}</button>
+      ${estado.pasosAbiertos ? PRIMEROS_PASOS.map((x) => `<button class="paso" ${destino(x)}><span class="metodo-icono">${ico(x.icono, 18)}</span><span><b>${x.titulo}</b><small>${x.detalle}</small></span>${ico("chevron", 16)}</button>`).join("") : ""}
+    </section>
+    <div class="promos">
+      <button class="promo-chica" data-hoja="igual"><span>🎁</span><span><b>¡Hasta 10% en USD₮!</b><small>Tu saldo en USD₮ te da recompensas extra.</small></span></button>
+      <button class="promo-chica" data-ir="recargar-dolares"><span>🇺🇸</span><span><b>Fondos desde EE. UU.</b><small>Comparte un link y recibe fondos al instante.</small></span></button>
+      <button class="promo-chica" data-hoja="igual"><span>💠</span><span><b>Pagar con Pix</b><small>Paga en Brasil como un local.</small></span></button>
+      <button class="promo-chica" data-ir="tarjetas"><span>💳</span><span><b>Tarjeta global</b><small>Paga en todo el mundo, al instante.</small></span></button>
+    </div>
+    <div class="fila-entre"><h2>Atajos</h2><button class="enlace-txt simple" data-hoja="mas">Ver más ›</button></div>
+    <div class="mas-grilla">${MAS[0].items.map(itemMasHtml).join("")}</div>
     <p class="pie">Prototipo con datos simulados. No es la app oficial de Belo.</p>`,
+
+  fondos: () => `
+    ${barra("Fondos")}
+    <section class="tarjeta">
+      <div class="fila-entre"><span class="suave">Valor total de tus activos</span><button class="moneda" data-hoja="moneda">🇺🇸 USD ⌄</button></div>
+      <div class="fila-entre"><strong class="saldo-n">1.240,50</strong>${ico("ojo", 24)}</div>
+    </section>
+    <p class="rotulo-seccion">Disponible</p>
+    <div class="lista">
+      <button data-hoja="rendimientos"><span class="fila-izq enlace-txt">${ico("crecer", 16)} Activa tus rendimientos</span>${ico("chevron", 16)}</button>
+      <button data-ir="recargar"><span class="fila-izq"><span class="bandera">💵</span><span><b>USD₮</b><small>1.240,50</small></span></span><span class="fila-der"><span class="enlace-txt">Recargar</span>${ico("chevron", 16)}</span></button>
+    </div>
+    <p class="rotulo-seccion">Reservado</p>
+    <div class="lista">
+      <button data-ir="alcancias"><span class="fila-izq"><span class="bandera">🐷</span><span><b>Alcancías</b></span></span><span class="fila-der"><span class="enlace-txt">${estado.cajitas.length ? `${estado.cajitas.length} en curso` : "Crear nueva"}</span>${ico("chevron", 16)}</span></button>
+    </div>
+    <button class="promo" data-ir="monedas"><span>🇧🇷 🇦🇷 🇲🇽 🇨🇱 🇨🇴 🇧🇴 +6</span><b>Compra monedas y pon a mover tu plata</b></button>`,
+
+  tarjetas: () => `
+    ${barra("Pedir tu tarjeta")}
+    <div class="plastico"><span>🌐 Global</span><b>VISA</b></div>
+    <p class="subtitulo centro">Pide tu <b>tarjeta global virtual</b>, ideal para pagar en cualquier parte del mundo.</p>
+    <button class="boton" data-hoja="igual">Pedir tarjeta</button>
+    <p class="ayuda-txt centro">Debes tener un saldo mayor a 25 USD₮.</p>
+    <div class="lista">
+      ${[["🌎", "Emitida en el exterior", "Para compras y consumos internacionales sin impuestos."], ["🌐", "Tarjeta internacional Visa", "Ideal para pagar suscripciones, usar de viaje y gastar en todo el mundo."], ["✅", "Lista para usar al instante", "Es gratis y puedes empezar a usarla apenas la solicites."], ["📱", "Disponible en Apple Pay", "Agrega la tarjeta a la Wallet y paga acercando el teléfono."]].map(([e, t, x]) => `<button data-hoja="igual"><span class="fila-izq"><span class="bandera">${e}</span><span><b>${t}</b><small>${x}</small></span></span></button>`).join("")}
+    </div>`,
+
+  alcancias: () => `
+    ${barra("Alcancías", "inicio", "Planifica con propósito, logra lo que importa.")}
+    ${estado.cajitas.map((c) => `<button class="mov" data-cajita="${c.id}"><div><b>👥 ${esc(c.nombre)}</b><small>${plata(juntado(c), c.meta_moneda)} de ${plata(c.meta_monto, c.meta_moneda)} · ${c.participantes.length} personas</small></div>${ico("chevron", 16)}</button>`).join("")}
+    <div class="lista">
+      ${[["🔒", "Aparte de tu saldo disponible", "Lo reservado no está disponible para gastos, pero puedes retirarlo cuando quieras."], ["🎯", "Cumples tus objetivos", "Define una meta y sigue tu progreso en tiempo real."], ["🌱", "Activos con rendimientos", "Tus alcancías podrían generar rendimientos."]].map(([e, t, x]) => `<button data-hoja="igual"><span class="fila-izq"><span class="bandera">${e}</span><span><b>${t}</b><small>${x}</small></span></span></button>`).join("")}
+    </div>
+    <button class="boton" data-ir="alcancia-tipo">Crear una alcancía</button>`,
+
+  "alcancia-tipo": () => `
+    ${barra("¿Para qué vas a reservar?", "alcancias", "Elige la alcancía que mejor represente tu objetivo.")}
+    <div class="tipos">
+      ${TIPOS_DE_ALCANCIA.map((t) => `<button class="tipo" data-hoja="igual"><span class="tipo-icono">${t.emoji}</span><span class="fila-entre"><b>${t.nombre}</b>${ico("chevron", 16)}</span></button>`).join("")}
+      <button class="tipo ancho con-insignia" data-ir="cajita-nueva"><span class="insignia">Nuevo</span><span class="tipo-icono">👥</span><span class="fila-entre"><span><b>Compartida</b><small>Junta plata con tu familia o tu grupo, cada uno desde su país.</small></span>${ico("chevron", 16)}</span></button>
+    </div>`,
+
+  tag: () => `
+    ${barra("$tag", "recargar-pesos", "Recibe plata de otros usuarios de la billetera")}
+    <div class="tarjeta centro">
+      <small class="suave">Inmediata y gratis · entre cuentas de la billetera</small>
+      <div class="qr-falso">${ico("qr", 150)}</div>
+      <b class="tag">$ana</b>
+    </div>
+    <button class="boton" data-hoja="igual">Compartir</button>`,
+
+  notificaciones: () => `
+    ${barra("Notificaciones 🔔")}
+    <div class="vacio">${ico("campana", 40)}<b>No tienes notificaciones</b><small>Cuando recibas notificaciones, las verás aquí</small></div>`,
 
   mandar: () => {
     const { envio, texto, ejemploId } = estado.mandar;
@@ -296,31 +373,24 @@ const vistas = {
     <button class="boton" data-accion="mandar">${texto.trim() ? "Revisar con Ojo y continuar" : "Continuar"}</button>`;
   },
 
-  cajitas: () => `
-    ${barra("Cajitas compartidas", "inicio", "Junten plata entre varios, aunque vivan en países distintos. Cada uno aporta en su moneda.")}
-    ${estado.cajitas.length
-      ? estado.cajitas.map((c) => `<button class="mov" data-cajita="${c.id}"><div><b>${esc(c.nombre)}</b><small>${plata(juntado(c), c.meta_moneda)} de ${plata(c.meta_monto, c.meta_moneda)} · ${c.participantes.length} personas</small></div>${ico("chevron", 16)}</button>`).join("")
-      : `<div class="aviso">Todavía no tienes cajitas. Sirven para el tratamiento de un familiar, una natillera o tanda, un viaje o un regalo entre varios.</div>`}
-    <button class="boton" data-ir="cajita-nueva">Crear cajita compartida</button>`,
-
   "cajita-nueva": () => `
-    ${barra("Nueva cajita", "cajitas", "Cuéntanos con tus palabras para qué quieren juntar, quiénes son y cuánto. Ojo la arma por ti.")}
+    ${barra("Alcancía compartida", "alcancia-tipo", "Cuéntanos con tus palabras para qué quieren juntar, quiénes son y cuánto. Ojo la arma por ti.")}
     ${errorHtml()}
     ${chipsDe("cajita", estado.cajita.ejemploId)}
     <label class="campo"><span>¿Para qué es?</span><textarea data-cajita-texto placeholder="Por ejemplo: somos 3 hermanos y queremos juntar cada mes para…">${esc(estado.cajita.texto)}</textarea></label>
-    <button class="boton" data-accion="cajita" ${estado.cajita.texto.trim() ? "" : "disabled"}>Armar la cajita</button>`,
+    <button class="boton" data-accion="cajita" ${estado.cajita.texto.trim() ? "" : "disabled"}>Armar la alcancía</button>`,
 
   "resultado-cajita": () => {
     const p = estado.resultado.respuesta;
     if (p.alerta) return `
-      ${barra("Tu cajita", "cajita-nueva")}
-      <div class="resultado rojo"><span class="semaforo"><i></i>Ojo con esto</span><h3>Así no se puede armar una cajita</h3><p>${esc(p.alerta)}</p></div>
+      ${barra("Tu alcancía compartida", "cajita-nueva")}
+      <div class="resultado rojo"><span class="semaforo"><i></i>Ojo con esto</span><h3>Así no se puede armar una alcancía</h3><p>${esc(p.alerta)}</p></div>
       <button class="boton" data-ir="cajita-nueva">Cambiar lo que escribí</button>
       ${fuenteHtml()}`;
     const lista = p.meta_monto > 0 && p.participantes.length >= 2;
     const c = lista ? armarCajita(p) : null;
     return `
-      ${barra("Tu cajita", "cajita-nueva")}
+      ${barra("Tu alcancía compartida", "cajita-nueva")}
       <div class="tarjeta cajita-cabeza"><span class="cajita-icono">${ico("caja", 26)}</span><div><b>${esc(p.nombre)}</b><small>${esc(p.para_que)}</small></div></div>
       ${lista ? `<div class="lista-datos">
         <div><small>Meta</small><b>${plata(p.meta_monto, p.meta_moneda)} ${FRECUENCIA[p.frecuencia]}</b></div>
@@ -331,7 +401,7 @@ const vistas = {
       ${c.participantes.map((x) => participanteHtml(x, c)).join("")}` : ""}
       ${p.falta_saber.length ? `<div class="aviso ambar-borde"><b>${lista ? "Para afinarla, falta saber" : "Para armarla, falta saber"}</b><ul>${p.falta_saber.map((q) => `<li>${esc(q)}</li>`).join("")}</ul></div>` : ""}
       ${lista ? `<div class="aviso"><b>Esta plata no se va a frenar.</b> Como nos contaste para qué es, reconocemos estos aportes y no los ponemos en espera.</div>
-      <button class="boton" data-accion="crear-cajita">Crear cajita</button>` : ""}
+      <button class="boton" data-accion="crear-cajita">Crear alcancía compartida</button>` : ""}
       <button class="enlace" data-ir="cajita-nueva">Cambiar lo que escribí</button>
       ${fuenteHtml()}`;
   },
@@ -342,7 +412,7 @@ const vistas = {
     const completa = c.participantes.every((x) => x.aporto);
     const puedeEnviar = estado.opciones.paises.includes(c.destino_pais) && estado.opciones.monedas.includes(c.meta_moneda);
     return `
-      ${barra(esc(c.nombre), "cajitas", esc(c.para_que))}
+      ${barra(esc(c.nombre), "alcancias", esc(c.para_que))}
       <div class="tarjeta">
         <div class="fila-entre"><span class="suave">Juntado en esta ronda</span><span class="moneda">${FRECUENCIA[c.frecuencia]}</span></div>
         <strong class="saldo-n">${plata(total, c.meta_moneda)}</strong>
@@ -381,7 +451,7 @@ const vistas = {
       <button data-ir="ayuda">Centro de ayuda${ico("chevron", 16)}</button>
       <button data-hoja="igual">Datos personales${ico("chevron", 16)}</button>
       <button data-ir="seguridad">Seguridad${ico("chevron", 16)}</button>
-      <button data-hoja="igual">Ajustes de la aplicación${ico("chevron", 16)}</button>
+      <button data-ir="ajustes">Ajustes de la aplicación${ico("chevron", 16)}</button>
     </div>`,
 
   seguridad: () => `
@@ -442,7 +512,12 @@ const vistas = {
     </div>
     <h2>Preguntas frecuentes</h2>
     <div class="lista">
-      ${["¿Por qué un movimiento queda en espera?", "¿Cómo recibo plata de otro país?", "¿Cuánto cuesta enviar?"].map((p) => `<button data-hoja="igual">${p}${ico("chevron", 16)}</button>`).join("")}
+      ${["¿Qué es la billetera?", "¿Qué es USDT?", "Monedas de referencia", "Cómo recibir dinero desde plataformas digitales", "¿Cómo calculamos el rendimiento de tu plata?"].map((p) => `<button data-hoja="articulo">${p}${ico("chevron", 16)}</button>`).join("")}
+    </div>
+    <h2>Más información</h2>
+    <div class="dos">
+      <button class="tarjeta-chica" data-ir="ayuda-cuenta"><b>👥 Tu cuenta</b>${ico("chevron", 16)}</button>
+      <button class="tarjeta-chica" data-ir="ayuda-dolares"><b>🇺🇸 Recibir dólares</b>${ico("chevron", 16)}</button>
     </div>
     <button class="enlace" data-hoja="igual">Contacta a soporte</button>`,
 
@@ -493,7 +568,7 @@ const vistas = {
   "resultado-pausa": () => {
     const { respuesta: r } = estado.resultado;
     const d = estado.decision;
-    if (d === "liberar") return `<div class="listo"><div class="icono">${ico("listo", 44)}</div><h3>Tu plata está liberada</h3><p>Una persona del equipo revisó tus respuestas. Ya puedes usarla. Gracias por contarnos.</p><button class="boton" data-ir="inicio">Volver al inicio</button><button class="enlace" data-ir="cajita-nueva">¿Juntan plata seguido? Crea una cajita compartida y no te volvemos a preguntar</button></div>`;
+    if (d === "liberar") return `<div class="listo"><div class="icono">${ico("listo", 44)}</div><h3>Tu plata está liberada</h3><p>Una persona del equipo revisó tus respuestas. Ya puedes usarla. Gracias por contarnos.</p><button class="boton" data-ir="inicio">Volver al inicio</button><button class="enlace" data-ir="cajita-nueva">¿Juntan plata seguido? Crea una alcancía compartida y no te volvemos a preguntar</button></div>`;
     const titulo = { liberar: "Gracias, ya casi está", pedir_documento: "Falta una sola cosa", revisar_persona: "Lo revisa una persona" }[r.decision_sugerida];
     const color = r.riesgo === "alto" ? "rojo" : r.decision_sugerida === "liberar" ? "verde" : "amarillo";
     return `
@@ -520,9 +595,38 @@ function fuenteHtml() {
   return `<p class="fuente">${fuente === "ia" ? `Respuesta de la IA en ${(ms / 1000).toFixed(1)} s` : "Respuesta guardada (modo sin internet)"}</p>`;
 }
 
+const destino = (x) => (x.ir ? `data-ir="${x.ir}"` : `data-hoja="${x.hoja || "igual"}"`);
+const itemMasHtml = (i) => `<button class="mas-item" ${destino(i)}>${i.insignia ? `<span class="mas-insignia">${i.insignia}</span>` : ""}<span class="mas-icono">${i.emoji}</span>${i.nombre}</button>`;
+const masHtml = () => MAS.map((s) => `<p class="mas-rotulo">${s.rotulo}</p><div class="mas-grilla">${s.items.map(itemMasHtml).join("")}</div>`).join("");
+
+// Dibuja una pantalla de billetera.js: grupos de filas, métodos con comisión y plazo, un botón y un enlace al pie.
+function listaHtml(d) {
+  const fila = (f) => `
+    <button ${destino(f)}>
+      <span class="fila-izq">${f.bandera ? `<span class="bandera">${f.bandera}</span>` : ""}<span><b>${f.titulo}</b>${f.detalle ? `<small>${f.detalle}</small>` : ""}</span></span>
+      <span class="fila-der">${f.pastilla ? `<span class="pastilla-chica">↗ ${f.pastilla}</span>` : ""}${f.valor ? `<span class="suave">${f.valor}</span>` : ""}${f.sinFlecha ? "" : ico("chevron", 16)}</span>
+    </button>`;
+  const grupo = (g) => `
+    ${g.rotulo ? `<p class="rotulo-seccion">${g.rotulo}</p>` : ""}
+    ${g.filas ? `<div class="lista">${g.filas.map(fila).join("")}</div>` : ""}
+    ${g.tarjetas ? `<div class="dos">${g.tarjetas.map((t) => `<button class="tarjeta-chica" ${destino(t)}><b>${t.titulo}</b>${ico("chevron", 16)}</button>`).join("")}</div>` : ""}`;
+  const metodo = (m) => `
+    <button class="metodo ${m.destacado ? "destacado" : ""}" ${destino(m)}>
+      ${m.destacado ? `<span class="insignia">${m.destacado}</span>` : ""}
+      <span class="metodo-fila"><span class="metodo-icono">${ico(m.icono, 18)}</span><span class="metodo-texto"><b>${m.titulo}</b><small>${m.detalle}</small></span>${ico("chevron", 16)}</span>
+      ${m.chips ? `<span class="metodo-chips">${m.chips.map((c) => `<i>${c}</i>`).join("")}</span>` : ""}
+    </button>`;
+  return `
+    ${barra(d.titulo, d.atras || "inicio", d.sub || "")}
+    ${(d.grupos || []).map(grupo).join("")}
+    ${(d.metodos || []).map(metodo).join("")}
+    ${d.boton ? `<button class="boton" data-hoja="igual">${d.boton.texto}</button>` : ""}
+    ${d.pie ? `<button class="enlace" data-hoja="igual">${d.pie}</button>` : ""}`;
+}
+
 function tabsHtml() {
-  const tab = (icono, texto, activa) => `<button class="tab ${activa ? "activa" : ""}" ${activa ? "" : 'data-hoja="igual"'}>${ico(icono, 22)}${texto}</button>`;
-  return `${tab("inicio", "Inicio", true)}${tab("fondos", "Fondos")}<button class="tab-qr" data-hoja="igual" aria-label="Pagar con QR">${ico("qr", 24)}</button>${tab("tarjeta", "Tarjetas")}${tab("mas", "Más")}`;
+  const tab = (icono, texto, accion) => `<button class="tab ${accion ? "" : "activa"}" ${accion || ""}>${ico(icono, 22)}${texto}</button>`;
+  return `${tab("inicio", "Inicio")}${tab("fondos", "Fondos", 'data-ir="fondos"')}<button class="tab-qr" data-hoja="qr" aria-label="Pagar con QR">${ico("qr", 24)}</button>${tab("tarjeta", "Tarjetas", 'data-ir="tarjetas"')}${tab("mas", "Más", 'data-hoja="mas"')}`;
 }
 
 function hojaHtml() {
@@ -530,13 +634,14 @@ function hojaHtml() {
   if (!h) return "";
   return `
     <div class="hoja-fondo" data-cerrar-hoja>
-      <div class="hoja" role="dialog" aria-label="${h.titulo}">
+      <div class="hoja ${h.alta ? "alta" : ""}" role="dialog" aria-label="${h.titulo || "Más opciones"}">
         <div class="asa"></div>
-        <h3>${h.titulo}</h3>
+        ${h.titulo ? `<h3>${h.titulo}</h3>` : ""}
+        ${h.html || ""}
         ${h.ambar ? `<div class="ambar"><span>!</span>${h.ambar}</div>` : ""}
         ${h.canal ? `<div class="canal"><span>${ico("sobre", 18)}</span>${h.canal}</div>` : ""}
         ${h.texto ? `<p>${h.texto}</p>` : ""}
-        <button class="boton" data-cerrar-hoja>Entendido</button>
+        ${h.html ? "" : `<button class="boton" data-cerrar-hoja>Entendido</button>`}
       </div>
     </div>`;
 }
@@ -551,7 +656,7 @@ function panelHtml() {
     <div class="marca"><img src="ojo.svg" alt=""><h1>Ojo</h1></div>
     <p class="lema">Juntar y mandar plata entre países <b>sin sorpresas</b>: sin cuentas congeladas, sin costos escondidos y sin estafas.</p>
     <span class="rotulo">Prototipo para el reto «Plata sin fronteras» de Belo. No es la app oficial. Datos simulados.</span>
-    <button class="momento" data-ir="cajitas"><span class="n">1</span><span><b>Cajita compartida</b><em>Vive en Alcancías</em><small>La familia junta plata desde varios países, cada uno en su moneda. Lo cuentas en una frase, la IA arma la cajita y, como la billetera ya sabe para qué es, no la frena.</small></span></button>
+    <button class="momento" data-ir="alcancia-tipo"><span class="n">1</span><span><b>Alcancía compartida</b><em>Vive en Alcancías, que hoy son individuales</em><small>La familia junta plata desde varios países, cada uno en su moneda. Lo cuentas en una frase, la IA la arma y, como la billetera ya sabe para qué es, no la frena.</small></span></button>
     <button class="momento" data-ir="mandar"><span class="n">2</span><span><b>Antes de mandar</b><em>Vive en Transferir</em><small>Ves cuánto llega con el costo total a la vista, cuándo llega por cada ruta y, si pegas el chat de quien te pidió la plata, si huele a estafa.</small></span></button>
     <button class="momento" data-ir="pausa-aviso"><span class="n">3</span><span><b>Antes de pausar</b><em>Vive en el movimiento en espera</em><small>Si algo se frena, Ojo hace 3 preguntas en vez de congelar la cuenta y le arma al analista un resumen para decidir. La plata no se queda días sin explicación.</small></span></button>
     <button class="momento" data-ir="soporte"><span class="n">4</span><span><b>¿Es real este mensaje?</b><em>Vive en el Centro de ayuda</em><small>Pegas el mensaje del supuesto soporte y Ojo te dice si es falso. Los estafadores aparecen justo cuando una cuenta está pausada.</small></span></button>
@@ -575,7 +680,7 @@ function cumplimientoHtml(c) {
       <p class="rotulo-seccion">Vista interna · equipo de cumplimiento</p>
       <div class="titulo-a"><h3>Actividad esperada</h3><span class="riesgo bajo">Declarada</span></div>
       <div class="dato"><small>Lo que declaró la persona</small>${esc(c.actividad_esperada)}</div>
-      <div class="dato"><small>Qué hace la billetera</small>Los aportes que coinciden con la cajita (quién, cuánto y cada cuánto) pasan sin pausa. Si llega algo distinto, Ojo hace las 3 preguntas antes de frenar nada.</div>
+      <div class="dato"><small>Qué hace la billetera</small>Los aportes que coinciden con la alcancía (quién, cuánto y cada cuánto) pasan sin pausa. Si llega algo distinto, Ojo hace las 3 preguntas antes de frenar nada.</div>
       ${llegados.length ? `<div class="dato"><small>Movimientos de esta ronda</small>${llegados.map((x) => `${esc(x.nombre)}${x.pais ? ` · ${esc(x.pais)}` : ""} · ${cuotaDe(x, c)} · <span class="sugerencia">coincide</span>`).join("<br>")}</div>` : ""}
       <p class="nota">Hoy, recibir plata de varios familiares puede terminar en una cuenta pausada. Aquí la persona lo explica una vez, antes, y con sus palabras.</p>
       <button class="boton secundario" data-ir="inicio">Volver al inicio</button>
@@ -603,7 +708,7 @@ function analistaHtml() {
 
 function dibujar() {
   const enInicio = estado.pantalla === "inicio";
-  pantalla.innerHTML = vistas[estado.pantalla]();
+  pantalla.innerHTML = vistas[estado.pantalla] ? vistas[estado.pantalla]() : listaHtml(PANTALLAS[estado.pantalla]);
   pantalla.classList.toggle("con-tabs", enInicio);
   tabs.innerHTML = enInicio ? tabsHtml() : "";
   tabs.classList.toggle("visible", enInicio);
@@ -644,6 +749,10 @@ document.addEventListener("click", (ev) => {
   if (d.ejemplo) {
     const e = estado.ejemplos.find((x) => x.id === d.ejemplo);
     CARGAR_EJEMPLO[e.momento](e);
+    return dibujar();
+  }
+  if ("pasos" in d) {
+    estado.pasosAbiertos = !estado.pasosAbiertos;
     return dibujar();
   }
   if (d.cajita) {
