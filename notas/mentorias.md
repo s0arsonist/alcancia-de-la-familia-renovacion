@@ -34,9 +34,12 @@ Ari dio la charla de preparación del hackatón; el resumen está en [charla-bel
 
 Abre así: «Vi tu charla y recorrí la app completa. Tengo un prototipo funcionando, pero antes de seguir quiero que me digas dónde les duele más.»
 
-**Lo más útil que puedes sacar de esta reunión:** léele estas cuatro ideas, una frase cada una, y pregúntale cuál querrían ver funcionando el domingo.
+**Lo más útil que puedes sacar de esta reunión:** léele estas cuatro ideas, una frase cada una, y pregúntale cuál querrían ver funcionando el domingo. Empieza por la primera: es la que mejor encaja con lo que Belo dice que le importa.
 
-- **El camino de tu plata.** Cuentas tu caso y te dice, con los precios reales de Belo, la mejor forma de traer o mandar tu plata: cuánto queda, cuánto tarda y qué te la puede devolver. Sirve antes de recargar.
+- **Primera vez.** Quien llega con saldo 0 hoy no puede ver ni probar nada. Con esto cuenta su caso y ensaya su primer envío con plata de práctica y los precios reales de Belo, antes de recargar. Su familiar también ensaya cómo recibir. Al final, un toque lo convierte en la operación de verdad.
+  - Por qué creo que les importa: su cofundador, Edwin Rager, dijo en junio que la prioridad en Colombia es activar usuarios, más que sumar descargas (La República, 22/06/2026), y tienen abierta una vacante de producto para su equipo de activación.
+  - Su propio blog dice que el cuello de botella de las remesas no es quien envía, sino lograr que el familiar reciba, y recomienda hacer primero una prueba con un monto pequeño.
+  - Pregúntale: «De cada 100 personas que se registran en Colombia, ¿cuántas llegan a su primera operación? ¿Dónde se caen: en la verificación, en la primera recarga o en el primer envío?» y «¿Han pensado en dejar ensayar con plata de práctica? ¿Qué los ha frenado?»
 - **Historial que cruza la frontera.** Lo que mueves en Belo se vuelve una constancia de ingresos que puedes mostrarle a un arrendador o a un banco. Es para el migrante que llega sin historial.
 - **Repartir lo que entra.** Cuando te llega un pago, te propone cómo dividirlo entre impuestos, gastos, familia y ahorro, y tú apruebas.
 - **Alcancía compartida.** La familia junta plata desde varios países, cada uno en su moneda. Esta ya funciona.
