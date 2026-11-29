@@ -18,6 +18,9 @@
 .cinta .interruptor { margin: 0; font-size: 12.5px; }
 .boton-chico { border: 1px solid #454545; background: transparent; color: #fff; border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; }
 .boton-chico:hover { border-color: var(--menta); }
+.en-linea { flex: 1 0 100%; margin: 0; font-size: 13px; line-height: 1.45; color: #E5E5E5; background: rgba(240, 168, 60, .12); border: 1px solid rgba(240, 168, 60, .35); border-radius: 12px; padding: 9px 12px; }
+.en-linea b { color: var(--ambar); }
+.en-linea a { color: var(--menta-texto); }
 
 .mesa { display: grid; grid-template-columns: 372px 372px minmax(280px, 360px); gap: 28px; justify-content: center; align-items: start; padding: 8px 16px 0; }
 .lado { display: grid; gap: 8px; }
@@ -64,6 +67,8 @@ span.pestana { cursor: default; }
 .subir { display: block; text-align: center; border: 1px dashed #555; border-radius: 14px; padding: 13px; font-size: 13.5px; color: #D4D4D4; cursor: pointer; }
 .subir:hover { border-color: var(--menta); color: var(--menta-texto); }
 .subir input { display: none; }
+.subir small { display: block; margin-top: 5px; font-size: 12px; line-height: 1.4; color: var(--suave); }
+.subir.apagada, .subir.apagada:hover { cursor: default; border-color: #444; color: #8A8A8A; }
 
 .renglones { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 14px; padding: 4px 12px; margin-bottom: 12px; font-size: 12.5px; }
 .renglones div { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--linea); color: #D4D4D4; }

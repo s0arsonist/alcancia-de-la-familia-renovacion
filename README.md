@@ -89,6 +89,30 @@ Abre `http://localhost:4173/familia/`, toca «Armar la alcancía» y sigue la gu
 
 Sin Claude Code, marca «Modo sin internet»: los ejemplos responden con respuestas guardadas.
 
+## Versión en línea
+
+La carpeta `docs/` es la misma alcancía, lista para un servicio de páginas estáticas como GitHub Pages. No necesita servidor.
+
+```bash
+node herramientas/armar-sitio.mjs
+```
+
+Ese comando borra `docs/` y la arma de nuevo. Frente a la versión local cambia esto:
+
+- **La IA no responde en vivo.** Salen las respuestas guardadas del ejemplo y de las cuatro facturas, y la pantalla lo dice.
+- **No se escribe un caso propio ni se sube una foto propia.** La pantalla explica que eso funciona en la versión local.
+- **Los precios de Belo se leen desde el navegador.** Si el servicio no responde, se usa la copia guardada y la pantalla dice de qué fecha es.
+
+Las reglas, las cuentas y las pantallas son los mismos archivos de la versión local. Con `--repositorio` y la dirección del repositorio, el aviso de la pantalla enlaza a este README.
+
+Para verla en tu computador:
+
+```bash
+python3 -m http.server 4180 --directory docs
+```
+
+Abre `http://localhost:4180/`.
+
 ## Pruebas
 
 Corridas el 28 de noviembre de 2026.
@@ -99,6 +123,7 @@ Corridas el 28 de noviembre de 2026.
 | `node herramientas/probar-precios.mjs` | La lectura de los precios de Belo y las conversiones | 24 de 24 |
 | `node herramientas/recorrer-familia.mjs` | El flujo completo con la IA real, en un Chrome sin ventana: crear, aportar, cuatro facturas, aprobar, rechazar y registro | Pasa. La IA tardó entre 4,5 y 6,9 segundos por lectura |
 | `node herramientas/recorrer-familia.mjs --sin-internet` | El mismo flujo con las respuestas guardadas | Pasa |
+| `node herramientas/recorrer-familia.mjs --sin-internet --url http://localhost:4180 --ruta /` | El mismo flujo en la versión en línea, sin servidor | Pasa |
 
 El recorrido necesita el servidor encendido y Google Chrome. Las cuatro facturas cubren los casos que importan:
 
@@ -123,9 +148,11 @@ Hay que leer esto con cuidado. Las facturas son inventadas y son pocas. La prueb
 - `motor/familia-rutas.mjs`: las rutas de la alcancía. Revisa que la foto sea de verdad una imagen y que no pese más de 5 MB.
 - `motor/ia.mjs`: llama a Claude por la terminal, con o sin imagen, y valida la respuesta.
 - `motor/precios.mjs`: lee los precios de Belo y convierte entre monedas.
-- `publico/familia/`: las pantallas, en HTML, CSS y JavaScript sin dependencias.
+- `motor/cambio.mjs`: la lectura del servicio de precios y la regla del cambio. No toca el disco; el navegador usa el mismo archivo.
+- `publico/familia/`: las pantallas, en HTML, CSS y JavaScript sin dependencias. `datos.js` decide de dónde salen los datos: del servidor o, en la versión en línea, de lo guardado.
 - `datos/`: el ejemplo, las facturas de muestra, las respuestas guardadas y la copia de precios.
-- `herramientas/`: las pruebas, el recorrido automático y los generadores de facturas y de respuestas guardadas.
+- `herramientas/`: las pruebas, el recorrido automático y los generadores de facturas, de respuestas guardadas y del sitio.
+- `docs/`: la versión en línea. La genera `herramientas/armar-sitio.mjs`; no se edita a mano.
 
 ## Límites
 

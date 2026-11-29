@@ -2,6 +2,9 @@
 // crea, aporta, pide con cuatro facturas, aprueba, rechaza y revisa el registro. Toma una captura en cada paso.
 // Necesita el servidor arriba. Uso:
 //   node herramientas/recorrer-familia.mjs [--sin-internet] [--url http://localhost:4173] [--capturas carpeta]
+// Para el sitio sin servidor (docs/), servido bajo un subcamino: --url http://localhost:4191 --ruta /demo/
+// Para verlo como en un teléfono: --ancho 390 --alto 844 --pagina-completa
+// Para probar el sitio sin servidor cuando el servicio de precios no responde: --sin-precios
 
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -13,6 +16,11 @@ const args = process.argv.slice(2);
 const opcion = (nombre, porDefecto) => (args.includes(nombre) ? args[args.indexOf(nombre) + 1] : porDefecto);
 const SIN_INTERNET = args.includes("--sin-internet");
 const URL_BASE = opcion("--url", "http://localhost:4173");
+const RUTA = opcion("--ruta", "/familia/");
+const ANCHO = Number(opcion("--ancho", 1440));
+const ALTO = Number(opcion("--alto", 900));
+const PAGINA_COMPLETA = args.includes("--pagina-completa");
+const SIN_PRECIOS = args.includes("--sin-precios");
 const CAPTURAS = opcion("--capturas", join(tmpdir(), `familia-${SIN_INTERNET ? "sin-internet" : "con-ia"}`));
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const PUERTO_CHROME = 9300 + Math.floor(Math.random() * 500);
@@ -21,7 +29,7 @@ const ESPERA_MAXIMA_MS = 70_000;
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 const perfil = await mkdtemp(join(tmpdir(), "familia-chrome-"));
 await mkdir(CAPTURAS, { recursive: true });
-const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--remote-debugging-port=${PUERTO_CHROME}`, `--user-data-dir=${perfil}`, "--window-size=1440,900", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--remote-debugging-port=${PUERTO_CHROME}`, `--user-data-dir=${perfil}`, `--window-size=${ANCHO},${ALTO}`, "about:blank"], { stdio: "ignore" });
 
 async function pestana() {
   for (let i = 0; i < 60; i++) {
@@ -43,6 +51,8 @@ await new Promise((ok, mal) => {
 let turno = 0;
 const pendientes = new Map();
 const errores = [];
+const pedidos = new Map();
+const delSitio = (url) => String(url).startsWith(URL_BASE);
 socket.onmessage = ({ data }) => {
   const m = JSON.parse(data);
   if (m.id && pendientes.has(m.id)) {
@@ -52,6 +62,9 @@ socket.onmessage = ({ data }) => {
   }
   if (m.method === "Runtime.exceptionThrown") errores.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
   if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") errores.push(m.params.args.map((a) => a.value ?? a.description).join(" "));
+  if (m.method === "Network.requestWillBeSent") pedidos.set(m.params.requestId, m.params.request.url);
+  if (m.method === "Network.responseReceived" && m.params.response.status >= 400 && delSitio(m.params.response.url)) errores.push(`${m.params.response.status} ${m.params.response.url}`);
+  if (m.method === "Network.loadingFailed" && !m.params.canceled && delSitio(pedidos.get(m.params.requestId))) errores.push(`no cargó ${pedidos.get(m.params.requestId)}: ${m.params.errorText}`);
 };
 const cdp = (method, params = {}) =>
   new Promise((ok, mal) => {
@@ -90,7 +103,12 @@ const accion = (lado, a, extra = "") => `${lado} [data-a="${a}"]${extra}`;
 let numero = 0;
 async function captura(nombre) {
   await pausa(200);
-  const { data } = await cdp("Page.captureScreenshot", { format: "png" });
+  let recorte = {};
+  if (PAGINA_COMPLETA) {
+    const { cssContentSize } = await cdp("Page.getLayoutMetrics");
+    recorte = { captureBeyondViewport: true, clip: { x: 0, y: 0, width: cssContentSize.width, height: cssContentSize.height, scale: 1 } };
+  }
+  const { data } = await cdp("Page.captureScreenshot", { format: "png", ...recorte });
   const archivo = join(CAPTURAS, `${String(++numero).padStart(2, "0")}-${nombre}.png`);
   await writeFile(archivo, Buffer.from(data, "base64"));
   return archivo;
@@ -131,11 +149,28 @@ async function aportar(id) {
 try {
   await cdp("Runtime.enable");
   await cdp("Page.enable");
-  await cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-  await cdp("Page.navigate", { url: `${URL_BASE}/familia/` });
+  await cdp("Network.enable");
+  // Solo afecta al sitio sin servidor, que lee los precios desde el navegador: así se prueba la copia guardada.
+  if (SIN_PRECIOS) await cdp("Network.setBlockedURLs", { urls: ["*://api.belo.app/*"] });
+  await cdp("Emulation.setDeviceMetricsOverride", { width: ANCHO, height: ALTO, deviceScaleFactor: 1, mobile: ANCHO < 800 });
+  await cdp("Page.navigate", { url: `${URL_BASE}${RUTA}` });
   await esperar(`${q(`${IZQ} textarea`)}?.value.length > 50`, "el ejemplo precargado");
-  if (SIN_INTERNET) await tocar("[data-sin-internet]");
+  if (SIN_INTERNET && !(await evaluar(`${q("[data-sin-internet]")}.checked`))) await tocar("[data-sin-internet]");
   await captura("crear");
+
+  // El sitio sin servidor no tiene IA en vivo: un texto propio no da error, explica dónde sí funciona.
+  const sinServidor = await evaluar(`document.documentElement.dataset.modo === "sin-servidor"`);
+  if (sinServidor) {
+    assert.match(await texto(".en-linea"), /respuestas guardadas/, "falta el aviso de la versión en línea");
+    await evaluar(`(() => { const campo = ${q(`${IZQ} textarea`)}; campo.value = "Quiero juntar para un viaje con mis primos."; campo.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    await tocar(accion(IZQ, "armar"));
+    await existe(`${IZQ} .aviso[role="status"]`);
+    assert.match(await texto(`${IZQ} .aviso[role="status"]`), /versión en línea/);
+    assert.equal(await evaluar(`Boolean(${q(`${IZQ} .error`)})`), false, "un texto propio no debe verse como un error");
+    await captura("texto-propio");
+    await tocar(accion(IZQ, "ejemplo-crear"));
+    await esperar(`${q(`${IZQ} textarea`)}?.value.length > 50 && !${q(`${IZQ} .aviso[role="status"]`)}`, "el ejemplo de vuelta");
+  }
 
   // Paso 1 · Crear
   await tocar(accion(IZQ, "armar"));
@@ -156,6 +191,7 @@ try {
   // Paso 3 · Pedir: la ferretería
   await tocar(accion(DER, "ir", '[data-vista="pedir"]'));
   await existe(`${DER} .miniaturas`);
+  if (sinServidor) assert.equal(await evaluar(`Boolean(${q(`${DER} [data-subir]`)}) || !${q(`${DER} .subir.apagada`)}`), false, "en el sitio sin servidor no se sube una foto propia: se explica");
   await captura("pedir-fotos");
   await tocar(accion(DER, "ir", '[data-vista="alcancia"]'));
   await pedirGasto("factura-ferreteria");

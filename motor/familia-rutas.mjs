@@ -5,14 +5,16 @@ import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { preguntar } from "./ia.mjs";
-import { convertir, precios, diferenciaPct } from "./precios.mjs";
+import { convertir, precios } from "./precios.mjs";
+import { diferenciaDelCambio } from "./cambio.mjs";
 import { pedidoAlcancia, pedidoFactura } from "./familia-ia.mjs";
 import { ejemplosFamilia } from "../datos/ejemplos-familia.mjs";
 
 const ruta = (relativa) => fileURLToPath(new URL(relativa, import.meta.url));
 const CARPETA_FACTURAS = ruta("../datos/facturas/");
 const RUTA_RESPALDO = ruta("../datos/respaldo-familia.json");
-const RUTA_REGLAS = ruta("./familia.mjs");
+// Módulos sin disco ni red propia que el navegador usa tal cual.
+const MODULOS_DEL_NAVEGADOR = { "/familia/reglas.js": ruta("./familia.mjs"), "/familia/cambio.js": ruta("./cambio.mjs") };
 
 const LIMITE_TEXTO = 50_000;
 const LIMITE_CON_IMAGEN = 8_000_000;
@@ -76,8 +78,7 @@ async function convertirMonto(req, res) {
   try {
     const cambio = await convertir({ de, a, monto });
     const { pares } = await precios();
-    const diferencia = cambio.tramos.reduce((suma, t) => suma + diferenciaPct(pares.find((p) => p.pairCode === t.par)), 0);
-    json(res, 200, { ...cambio, diferenciaPct: diferencia });
+    json(res, 200, { ...cambio, diferenciaPct: diferenciaDelCambio(pares, cambio.tramos) });
   } catch (e) {
     json(res, 400, { error: e.message });
   }
@@ -131,7 +132,7 @@ export async function rutasFamilia(req, res) {
       res.writeHead(302, { location: "/familia/" });
       return res.end(), true;
     }
-    if (req.method === "GET" && camino === "/familia/reglas.js") return await enviarArchivo(res, RUTA_REGLAS, "text/javascript"), true;
+    if (req.method === "GET" && Object.hasOwn(MODULOS_DEL_NAVEGADOR, camino)) return await enviarArchivo(res, MODULOS_DEL_NAVEGADOR[camino], "text/javascript"), true;
     const foto = req.method === "GET" && camino.match(NOMBRE_DE_FACTURA);
     if (foto) return await enviarArchivo(res, `${CARPETA_FACTURAS}${foto[1]}.png`, "image/png"), true;
   } catch (e) {

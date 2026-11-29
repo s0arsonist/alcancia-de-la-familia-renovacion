@@ -1,7 +1,9 @@
 // Alcancía de la familia. Dos teléfonos pintan el mismo estado: quien aporta (izquierda) y quien compra y paga (derecha).
 // La IA arma la alcancía y lee la factura. Las reglas salen de reglas.js (es motor/familia.mjs) y quien aprueba es una persona.
+// Los datos llegan por datos.js: del servidor o, en el sitio en línea, de respuestas guardadas.
 
 import { proponerAportes, revisarGasto, aprobadoresNecesarios, faltanPorAprobar, resumen, categoriaPermitida, MONEDA_DE_PAIS, MONEDA_DE_FACTURA } from "./reglas.js";
+import { datos, SIN_SERVIDOR, REPOSITORIO, RUTA_OJO, rutaFoto } from "./datos.js";
 
 const BASE = "USDT";
 const ETIQUETA = { USDT: "USD₮", USD: "USD", COLt: "COP", CHLt: "CLP", ARGt: "ARS", BRAt: "BRL", MEXt: "MXN", PERt: "PEN", BOLt: "BOB" };
@@ -37,7 +39,7 @@ const el = (id) => document.getElementById(id);
 
 function nuevoEstado(previo) {
   return {
-    sinInternet: previo?.sinInternet ?? false,
+    sinInternet: SIN_SERVIDOR || (previo?.sinInternet ?? false),
     ejemplos: previo?.ejemplos ?? null,
     texto: "",
     ejemploCrear: null,
@@ -54,6 +56,7 @@ function nuevoEstado(previo) {
     movimientos: [],
     ocupado: { izq: null, der: null },
     error: { izq: null, der: null },
+    aviso: { izq: null, der: null },
   };
 }
 let estado = nuevoEstado();
@@ -84,13 +87,7 @@ const revisar = (x, otros) => revisarGasto({ lectura: x.lectura, alcancia: estad
 const revisionDe = (g) => (g.estado === "espera" ? revisar(g, gastos().filter((x) => x.id !== g.id)) : g.revision);
 const eligeSalida = (g, yo) => yo.id === estado.alcancia.duenia || !g.aprobadores.includes(estado.alcancia.duenia);
 
-async function pedir(url, cuerpo) {
-  const r = await fetch(url, cuerpo ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo) } : undefined);
-  const datos = await r.json();
-  if (!r.ok) throw new Error(datos.error || "Algo falló. Intenta de nuevo.");
-  return datos;
-}
-const cambiar = (de, a, monto) => pedir(`/api/convertir?${new URLSearchParams({ de, a, monto })}`);
+const cambiar = (de, a, monto) => datos.convertir(de, a, monto);
 
 function pasoActual() {
   if (!estado.alcancia) return 1;
@@ -125,10 +122,11 @@ const barra = (titulo, sub = "", atras = null) => `
   ${atras ? `<button class="volver" data-a="ir" data-lado="${atras.lado}" data-vista="${atras.vista}" aria-label="Volver">${ico("atras", 26)}</button>` : ""}
   <h1 class="titulo ${atras ? "" : "sin-volver"}">${titulo}</h1>
   ${sub ? `<p class="subtitulo">${sub}</p>` : ""}`;
-const errorHtml = (lado) => (estado.error[lado] ? `<div class="error" role="alert">${esc(estado.error[lado])}</div>` : "");
-const cargandoHtml = (titulo, texto) => `<div class="cargando"><img src="../ojo.svg" alt=""><h3>${titulo}</h3><p>${texto}</p></div>`;
-const fuenteHtml = (x) => `<p class="fuente">${x.fuente === "ia" ? `Respuesta de la IA en ${numero(x.ms / 1000, 1)} s` : "Respuesta guardada (modo sin internet)"}</p>`;
-const precioHtml = (precio) => `precio público de Belo (${precio.fuente}, ${fechaDia(precio.fecha)})`;
+const mensajesHtml = (lado) =>
+  (estado.error[lado] ? `<div class="error" role="alert">${esc(estado.error[lado])}</div>` : "") + (estado.aviso[lado] ? `<div class="aviso" role="status">${esc(estado.aviso[lado])}</div>` : "");
+const cargandoHtml = (titulo, texto) => `<div class="cargando"><img src="${RUTA_OJO}" alt=""><h3>${titulo}</h3><p>${texto}</p></div>`;
+const fuenteHtml = (x) => `<p class="fuente">${x.fuente === "ia" ? `Respuesta de la IA en ${numero(x.ms / 1000, 1)} s` : `Respuesta guardada (${SIN_SERVIDOR ? "versión en línea" : "modo sin internet"})`}</p>`;
+const precioHtml = (precio) => `precio público de Belo (${precio.fuente === "guardado" ? `copia guardada del ${fechaDia(precio.fecha)}` : `${precio.fuente}, ${fechaDia(precio.fecha)}`})`;
 
 function veredictoHtml(lectura, r) {
   const [color, titulo] = r.veredicto !== "ilegible" && lectura.coincide === "no" ? ["rojo", "No cabe en lo acordado"] : VEREDICTO[r.veredicto];
@@ -272,9 +270,10 @@ const izquierda = {
     const ejemplo = estado.ejemplos?.crear;
     return `
       ${barra("Alcancía de la familia", "Cuenta con tus palabras para qué es, quiénes aportan y quién compra. Ojo la arma por ti.")}
-      ${errorHtml("izq")}
+      ${mensajesHtml("izq")}
       ${ejemplo ? `<div class="chips"><button class="chip ${estado.ejemploCrear ? "activo" : ""}" data-a="ejemplo-crear">${esc(ejemplo.etiqueta)}</button></div>` : ""}
       <label class="campo"><span>¿Para qué es?</span><textarea data-texto placeholder="Por ejemplo: con mi hermano queremos juntar para…">${esc(estado.texto)}</textarea></label>
+      ${SIN_SERVIDOR ? `<p class="ayuda-txt">En línea, la IA responde a este ejemplo. Para escribir el tuyo, corre el proyecto en tu computador.</p>` : ""}
       <button class="boton" data-a="armar" ${estado.texto.trim() ? "" : "disabled"}>Armar la alcancía</button>
       <div class="aviso" style="margin-top:14px"><b>Cada quien conserva su cuenta.</b> En la alcancía solo queda la parte que cada uno aparta, y cada gasto lleva su factura.</div>`;
   },
@@ -293,7 +292,7 @@ const izquierda = {
     const preguntas = [...new Set([...p.falta_saber, ...faltan])];
     return `
       ${barra("Tu alcancía", "", atras)}
-      ${errorHtml("izq")}
+      ${mensajesHtml("izq")}
       <div class="tarjeta cajita-cabeza"><span class="cajita-icono">${ico("caja", 26)}</span><div><b>${esc(p.nombre)}</b><small>${esc(p.para_que)}</small></div></div>
       <div class="lista-datos">
         <div><small>Meta</small><b>${p.meta_monto > 0 ? `${p.meta_moneda} ${numero(p.meta_monto, 0)}${p.plazo ? ` · ${esc(p.plazo)}` : ""}` : "Sin definir"}</b></div>
@@ -318,7 +317,7 @@ const izquierda = {
     const yaAprobe = enEspera.filter((g) => g.aprobaciones.includes(yo.id));
     return `
       ${barra(esc(a.nombre), esc(a.para_que))}
-      ${errorHtml("izq")}
+      ${mensajesHtml("izq")}
       ${meTocan.map(pendienteHtml).join("")}
       ${yaAprobe.map((g) => `<div class="aviso">Ya aprobaste el pago a <b>${esc(g.lectura.comercio)}</b>. Falta que apruebe ${nombres(faltanPorAprobar(g))}.</div>`).join("")}
       ${saldoHtml(a, cuentas())}
@@ -343,7 +342,7 @@ const derecha = {
     const mias = gastos().filter((g) => g.pide === yo.id).reverse();
     return `
       ${barra(esc(a.nombre), "Compras y pagas lo acordado. No pones plata ni escribes montos.")}
-      ${errorHtml("der")}
+      ${mensajesHtml("der")}
       <section class="tarjeta">
         <span class="suave">Hay en la alcancía</span>
         <strong class="saldo-n">${numero(c.saldo, 2)} <small>USD₮</small></strong>
@@ -358,10 +357,12 @@ const derecha = {
 
   pedir: () => `
     ${barra("Toma la foto de la factura", "No escribes montos: Ojo los lee del papel.", { lado: "der", vista: "alcancia" })}
-    ${errorHtml("der")}
+    ${mensajesHtml("der")}
     <p class="rotulo-seccion">Fotos de ejemplo</p>
-    <div class="miniaturas">${estado.ejemplos.facturas.map((f) => `<button class="miniatura" data-a="foto-ejemplo" data-id="${f.id}"><img src="/familia/facturas/${f.archivo}" alt=""><b>${esc(f.etiqueta)}</b><small>${esc(f.detalle)}</small></button>`).join("")}</div>
-    <label class="subir">📷 Subir una foto propia<input type="file" accept="image/png,image/jpeg,image/webp" data-subir></label>`,
+    <div class="miniaturas">${estado.ejemplos.facturas.map((f) => `<button class="miniatura" data-a="foto-ejemplo" data-id="${f.id}"><img src="${rutaFoto(f.archivo)}" alt=""><b>${esc(f.etiqueta)}</b><small>${esc(f.detalle)}</small></button>`).join("")}</div>
+    ${SIN_SERVIDOR
+      ? `<div class="subir apagada">📷 Subir una foto propia<small>Funciona en la versión local: allí la IA lee la foto que tomes. Aquí puedes probar con las cuatro de ejemplo.</small></div>`
+      : `<label class="subir">📷 Subir una foto propia<input type="file" accept="image/png,image/jpeg,image/webp" data-subir></label>`}`,
 
   lectura: () => {
     const x = estado.lectura;
@@ -396,12 +397,13 @@ const derecha = {
 function cintaHtml() {
   const paso = pasoActual();
   return `
-    <div class="marca"><img src="../ojo.svg" alt=""><div><b>Alcancía de la familia</b><small>Prototipo con datos simulados. No es la app oficial de Belo.</small></div></div>
+    <div class="marca"><img src="${RUTA_OJO}" alt=""><div><b>Alcancía de la familia</b><small>Prototipo con datos simulados. No es la app oficial de Belo.</small></div></div>
     <ol class="pasos-guia" aria-label="Pasos">${PASOS.map((nombre, i) => `<li class="${i + 1 === paso ? "ahora" : i + 1 < paso ? "hecho" : ""}"><span>${i + 1}</span>${nombre}</li>`).join("")}</ol>
     <div class="mandos">
-      <label class="interruptor"><input type="checkbox" data-sin-internet ${estado.sinInternet ? "checked" : ""}> Modo sin internet</label>
+      <label class="interruptor"><input type="checkbox" data-sin-internet ${estado.sinInternet ? "checked" : ""} ${SIN_SERVIDOR ? "disabled" : ""}> Modo sin internet</label>
       <button class="boton-chico" data-a="reiniciar">Reiniciar</button>
-    </div>`;
+    </div>
+    ${SIN_SERVIDOR ? `<p class="en-linea"><b>Versión en línea.</b> Aquí la IA responde con respuestas guardadas. Para verla leer en vivo, corre el proyecto en tu computador: ${REPOSITORIO ? `<a href="${esc(REPOSITORIO)}#readme" target="_blank" rel="noopener">el README</a>` : "el README"} dice cómo.</p>` : ""}`;
 }
 
 function quienesHtml() {
@@ -430,7 +432,7 @@ function guiaHtml() {
       <div><b>La persona</b><span>Aprueba o rechaza. La IA nunca mueve plata.</span></div>
     </div>
     ${a ? `<h3>Vista interna · cumplimiento</h3><div class="dato"><small>Actividad esperada</small>${esc(a.actividad)}</div>` : ""}
-    <p class="nota">Hoy la alcancía de la billetera es de una sola persona. Aquí cada quien conserva su cuenta y comparte solo una parte, con un propósito. <a href="/">Ver la demo anterior</a></p>`;
+    <p class="nota">Hoy la alcancía de la billetera es de una sola persona. Aquí cada quien conserva su cuenta y comparte solo una parte, con un propósito.${SIN_SERVIDOR ? "" : ` <a href="/">Ver la demo anterior</a>`}</p>`;
 }
 
 function dibujar() {
@@ -449,11 +451,12 @@ function dibujar() {
 async function conEspera(lado, mensaje, tarea) {
   estado.ocupado[lado] = mensaje;
   estado.error[lado] = null;
+  estado.aviso[lado] = null;
   dibujar();
   try {
     await tarea();
   } catch (e) {
-    estado.error[lado] = e.message;
+    estado[e.amable ? "aviso" : "error"][lado] = e.message;
   } finally {
     estado.ocupado[lado] = null;
     dibujar();
@@ -501,7 +504,7 @@ async function armarAlcancia() {
 
 async function leerFactura({ ejemploId, imagen, vista }) {
   const a = estado.alcancia;
-  const r = await pedir("/api/familia/factura", { ejemploId, imagen, alcancia: { nombre: a.nombre, para_que: a.para_que, categorias: a.categorias }, forzarRespaldo: estado.sinInternet });
+  const r = await datos.factura({ ejemploId, imagen, alcancia: { nombre: a.nombre, para_que: a.para_que, categorias: a.categorias }, forzarRespaldo: estado.sinInternet });
   const lectura = r.respuesta;
   const moneda = MONEDA_DE_FACTURA[lectura.moneda];
   const x = { lectura, fuente: r.fuente, ms: r.ms, imagen: vista, moneda, tasa: null, costo: null, precio: null };
@@ -546,18 +549,20 @@ const acciones = {
   ir({ lado, vista }) {
     estado[lado] = vista;
     estado.error[lado] = null;
+    estado.aviso[lado] = null;
     dibujar();
     el(`pantalla-${lado}`).scrollTop = 0;
   },
 
   "ejemplo-crear"() {
     precargar();
+    estado.aviso.izq = null;
     dibujar();
   },
 
   armar() {
     return conEspera("izq", ["Ojo está armando la alcancía", "Lee lo que escribiste y anota para qué es la plata…"], async () => {
-      estado.propuesta = await pedir("/api/familia/crear", { texto: estado.texto, ejemploId: estado.ejemploCrear, forzarRespaldo: estado.sinInternet });
+      estado.propuesta = await datos.crear({ texto: estado.texto, ejemploId: estado.ejemploCrear, forzarRespaldo: estado.sinInternet });
       estado.izq = "propuesta";
     });
   },
@@ -587,7 +592,7 @@ const acciones = {
 
   "foto-ejemplo"({ id }) {
     const ejemplo = estado.ejemplos.facturas.find((f) => f.id === id);
-    return conEspera("der", ["Ojo está leyendo la factura", "Busca el comercio, los renglones y el total…"], () => leerFactura({ ejemploId: id, vista: `/familia/facturas/${ejemplo.archivo}` }));
+    return conEspera("der", ["Ojo está leyendo la factura", "Busca el comercio, los renglones y el total…"], () => leerFactura({ ejemploId: id, vista: rutaFoto(ejemplo.archivo) }));
   },
 
   enviar() {
@@ -687,7 +692,7 @@ document.addEventListener("change", async (e) => {
 async function iniciar() {
   dibujar();
   try {
-    estado.ejemplos = await pedir("/api/familia/ejemplos");
+    estado.ejemplos = await datos.ejemplos();
     precargar();
   } catch (e) {
     estado.error.izq = e.message;
