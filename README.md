@@ -1,92 +1,152 @@
-# Ojo
+# Alcancía de la familia
 
-Juntar y mandar plata entre países sin sorpresas: sin cuentas congeladas, sin costos escondidos y sin estafas. La familia junta en una cajita compartida, antes de enviar se ve cuánto llega y cuándo, y si un movimiento se frena, la billetera pregunta en vez de congelar la cuenta.
+La plata de la familia llega con destino, y todos ven en qué se fue.
 
-Prototipo para el reto de Belo «Plata sin fronteras» del Hackathon 30X (noviembre de 2026). No es la app oficial de Belo ni usa su marca. Todos los datos son simulados.
+Una familia que vive en varios países aparta plata para un propósito. Cada quien aporta desde su cuenta y en su moneda. Quien hace las compras pide con la foto de la factura, una persona aprueba, el pago sale al comercio y el gasto queda anotado para todos.
+
+Prototipo para el reto de Belo «Plata sin fronteras» del Hackathon 30X (27 al 29 de noviembre de 2026). No es la app oficial de Belo ni usa su marca. Las personas, los saldos, los pagos y las facturas son simulados.
 
 ## El problema
 
-Quien mueve plata entre países de Latinoamérica se encuentra con tres sorpresas, y las tres vienen de que la billetera decide sin explicar:
+- **Es mucha plata y mucha gente.** Colombia recibió 13.098 millones de dólares en remesas en 2025. En 2024 las recibían cerca de 2,1 millones de personas, entre 470 y 506 dólares al mes cada una.
+- **Se manda para algo.** El 93,4 % financia el gasto básico del hogar, según una encuesta de 2016.
+- **Después de mandarla, no se vuelve a saber en qué se fue.** Quien recibe termina rindiendo cuentas por WhatsApp, con fotos sueltas.
+- **La familia no tiene dónde ahorrar junta.** Cada uno manda por su lado. En Belo la alcancía es de una sola persona y solo se llena con su propio saldo.
 
-- **No sabe cuánto va a llegar.** La cotización que ve no siempre es la que le cobran, y sin saldo no puede simular el envío.
-- **La plata se frena sin aviso.** Un cobro queda retenido varios días o la cuenta se pausa por algo tan común como juntar plata de la familia.
-- **Lo estafan.** Nadie revisa el motivo del envío, y cuando la cuenta está pausada aparece un falso soporte por redes sociales.
+Ponerle destino a la plata importa. En un experimento con migrantes, marcar para qué era la remesa la subió más de 15 %; poder pagar directo a la escuela sumó cerca de 2 % más. Por eso la base aquí es el destino y el registro, y el pago directo al comercio es el cierre.
 
-Partimos de reseñas públicas de usuarios en las tiendas de apps y en sitios de reclamos. El recorrido de la app y dónde encaja cada parte están en [notas/app-belo.md](notas/app-belo.md).
+En una primera revisión de las páginas públicas de 31 apps no vimos ninguna que deje pagar directo al comercio del familiar y ver en qué se usó. Lo más parecido que encontramos es Construmex, de Cemex (2001), que cobraba materiales en Estados Unidos y los entregaba en México, sin registro compartido.
+
+Las fuentes están al final.
 
 ## Qué hace
 
-| Momento | Dónde vive en la billetera | Qué ve la persona |
+La demo cuenta una historia: Laura vive en Estados Unidos, su hermano Andrés en Chile y su mamá, Rosa, en Pereira. Quieren arreglar el techo y la cocina de la casa de Rosa antes de Navidad.
+
+| Paso | Quién | Qué pasa |
 | --- | --- | --- |
-| Cajita compartida | Alcancías | Varias personas juntan plata, cada una desde su país y en su moneda. La persona lo cuenta en una frase y la IA arma la cajita: meta, quiénes aportan, cada cuánto y a dónde va. Como la billetera ya sabe para qué es esa plata, los aportes no quedan en espera |
-| Antes de mandar | Transferir | Cuánto llega con el costo total («de cada 100 que mandas, llegan 99,50»), cuándo llega por cada ruta y, si pega el chat de quien le pidió la plata, si huele a estafa y por qué |
-| Antes de pausar | Un movimiento en espera | Tres preguntas en vez de una cuenta congelada. La IA arma un resumen para el analista, que es quien decide |
-| ¿Es real este mensaje? | Centro de ayuda | Pega el mensaje del supuesto soporte y sabe si es falso, con las razones |
+| 1. Crear | Laura | Escribe para qué es, con sus palabras. La IA lo convierte en una alcancía: nombre, meta, quién aporta, quién compra, qué tipos de gasto caben y desde qué monto aprueban dos personas |
+| 2. Aportar | Laura y Andrés | La app propone el mismo porcentaje del ingreso para cada uno, no partes iguales. Cada aporte se ve en la moneda de quien lo pone y en lo que llega, con los precios que publica Belo. La plata espera en dólares digitales |
+| 3. Pedir | Rosa | Toma la foto de la factura o de la cuenta de cobro. La IA lee el comercio, los renglones, el total y la llave de pago, y dice si cabe en lo acordado |
+| 4. Aprobar | Laura | Ve la foto, lo que se leyó, las revisiones de la app, el costo y lo que queda. Aprueba o rechaza. Si aprueba, el pago sale directo a la llave del comercio |
+| 5. Registro | Todos | Cuánto juntaron, cuánto pagaron, cuánto queda y en qué se fue, con cada factura |
 
-La IA nunca mueve plata. Informa y explica; decide la persona o el analista.
+La pantalla muestra dos teléfonos a la vez: el de quien aporta y el de quien compra.
 
-**Protección reforzada.** Quien está siendo estafado rara vez piensa en pegar el chat. Con esta opción, antes de confirmar un envío a alguien nuevo, Ojo pregunta: «¿Alguien te pidió esta plata por mensaje o por llamada?». Si la respuesta es sí, la persona pega el chat o cuenta qué le dijeron, y Ojo lo revisa. Viene prendida para personas de 60 años o más y para cuentas nuevas, y cualquiera la puede prender o apagar en Perfil → Seguridad.
+## Dónde está la IA y quién decide
+
+La IA no es un chat. Hace dos trabajos que nadie quiere hacer a mano.
+
+| Quién | Qué hace |
+| --- | --- |
+| La IA | Convierte una frase en una alcancía con reglas. Lee la foto de una factura, incluso escrita a mano, y dice si cabe en el propósito |
+| La app | Hace las cuentas con reglas fijas: el aporte de cada uno, si los renglones suman el total, si la factura ya se había pedido, si alcanza el saldo y si hacen falta dos aprobaciones |
+| La persona | Aprueba o rechaza cada gasto. Quien pide no aprueba su propio gasto |
+
+La IA nunca mueve plata. Lee y propone; el pago solo sale cuando una persona aprueba.
+
+Cuidados que ya están en el código:
+
+- **Respuestas con forma fija.** El servidor revisa cada respuesta de la IA antes de mostrarla.
+- **La IA no tiene la última palabra.** Si dice que un gasto cabe pero la categoría no está en la lista acordada, la app no lo da por bueno.
+- **El texto y la foto son material, no órdenes.** Si una factura trae instrucciones para la IA, tiene la orden de no seguirlas y de marcar el gasto como dudoso.
+- **Si lo que se describe parece una cuenta para mover plata de desconocidos,** la IA lo avisa y la alcancía no se arma.
+- **Sin internet también funciona.** Los ejemplos tienen respuestas guardadas.
+
+## Qué gana Belo
+
+- **Clientes nuevos.** Una alcancía no se abre solo: la del ejemplo trae tres cuentas en tres países. Quien hace las compras entra a una alcancía que ya tiene plata, sin tener que recargar. Hoy, con saldo 0, la app casi no deja hacer nada ([notas/app-belo.md](notas/app-belo.md)).
+- **Plata que se queda.** En su charla de preparación, Belo dijo que no quiere ser un sitio de paso donde la plata entra y sale, y que le faltan las finanzas compartidas y entender en qué se va la plata ([notas/charla-belo.md](notas/charla-belo.md)). Aquí la plata espera semanas o meses, y Belo gana donde ya gana hoy: al recargar, al convertir y al pagar.
+- **Menos fricción.** La ayuda de Belo dice que administrar pagos familiares puede restringir la cuenta ([artículo 10561690](https://intercom.help/belo/es/articles/10561690)). La alcancía le dice a cumplimiento, por adelantado, quién aporta, desde dónde, cuánto y en qué se gasta. Y cada gasto trae su factura.
+
+## Cómo se lanzaría
+
+- **La familia se invita sola.** Para crear la alcancía hay que invitar a los demás.
+- **Un solo camino para empezar:** de Estados Unidos a Colombia. De allá sale cerca de la mitad de las remesas, y Belo ya recibe dólares desde Cash App.
+- **Una fecha:** diciembre. El de 2025 fue el mes con más remesas a Colombia desde 2000.
+- **Una prueba pequeña:** cien familias. Se mide cuántas cuentas nuevas trae cada alcancía, cuánta plata se queda y cuántas cuentas se frenan frente a hoy.
+
+## Cómo lo construiría Belo
+
+Se apoya en lo que Belo ya tiene: alcancías con meta, pagos con llave Bre-B y con QR, y un servicio público de precios. Lo nuevo es poco:
+
+1. Un grupo con una persona dueña, que decide quién entra.
+2. Un saldo común apartado. Cada quien conserva su propia cuenta verificada.
+3. La aprobación de cada gasto, con dos personas si pasa un tope.
+4. La lectura de la factura, que deja el registro hecho.
+
+Queda un punto abierto, que es de Belo: sus reglas de hoy sobre pagos familiares. La propuesta es que la alcancía declare la actividad esperada y que la plata solo salga a comercios, con factura.
 
 ## Cómo correrlo
 
-Necesitas Node 20 o más reciente y [Claude Code](https://claude.com/claude-code) instalado y con sesión iniciada: el servidor le pide cada revisión a `claude` por la terminal, así que el código no guarda ninguna clave.
+Necesitas Node 20 o más reciente y [Claude Code](https://claude.com/claude-code) instalado y con sesión iniciada. El servidor le pide cada lectura a `claude` por la terminal, así que el código no guarda ninguna clave.
 
 ```bash
 node servidor.mjs
 ```
 
-Abre `http://localhost:4173`. Cada pantalla trae ejemplos listos para probar. Sin Claude Code, marca «Modo sin internet»: los ejemplos responden con respuestas guardadas.
+Abre `http://localhost:4173/familia/`, toca «Armar la alcancía» y sigue la guía de la derecha. En una ventana ancha se ven los dos teléfonos lado a lado.
 
-Otros comandos:
+Sin Claude Code, marca «Modo sin internet»: los ejemplos responden con respuestas guardadas.
 
-```bash
-node herramientas/generar-respaldo.mjs
-```
+## Pruebas
 
-```bash
-node herramientas/evaluar.mjs
-```
+Corridas el 28 de noviembre de 2026.
 
-El primero vuelve a generar las respuestas guardadas de los ejemplos. El segundo corre la prueba con casos simulados y escribe [notas/evaluacion.md](notas/evaluacion.md).
-
-## Prueba
-
-Corrimos 40 casos simulados por la IA real, dos veces seguidas (28 de noviembre de 2026). El total fue 39 de 40 en las dos corridas.
-
-| Qué se midió | Corrida 1 | Corrida 2 |
+| Comando | Qué revisa | Resultado |
 | --- | --- | --- |
-| Estafas que recibieron alerta | 10 de 10 | 10 de 10 |
-| Envíos normales que pasaron sin alarma | 8 de 8 | 8 de 8 |
-| Falsos soportes detectados | 6 de 6 | 6 de 6 |
-| Mensajes oficiales reconocidos | 4 de 4 | 4 de 4 |
-| Cuentas mula o víctimas enviadas a revisión | 3 de 3 | 3 de 3 |
-| Personas honestas que no se escalaron | 7 de 7 | 7 de 7 |
-| Decisión exacta en «antes de pausar» | 9 de 10 | 9 de 10 |
+| `node herramientas/probar-familia.mjs` | Las reglas: aporte por ingreso, categorías, suma de renglones, factura repetida, saldo, tope y quién aprueba | 20 de 20 |
+| `node herramientas/probar-precios.mjs` | La lectura de los precios de Belo y las conversiones | 24 de 24 |
+| `node herramientas/recorrer-familia.mjs` | El flujo completo con la IA real, en un Chrome sin ventana: crear, aportar, cuatro facturas, aprobar, rechazar y registro | Pasa. La IA tardó entre 4,5 y 6,9 segundos por lectura |
+| `node herramientas/recorrer-familia.mjs --sin-internet` | El mismo flujo con las respuestas guardadas | Pasa |
 
-El fallo fue distinto en cada corrida y siempre en el mismo límite: liberar o pedir un documento. Ahí la IA no es estable, y por eso la decisión es del analista.
+El recorrido necesita el servidor encendido y Google Chrome. Las cuatro facturas cubren los casos que importan:
 
-Hay que leer estos números con cuidado. Los casos son inventados y los escribió otro agente de IA, que no vio las instrucciones del detector pero es de la misma familia de modelos, así que es probable que la prueba sea más fácil que la realidad. Incluye estafas educadas y sin apuro, envíos normales que parecen estafa, tres casos en portugués y un chat que intenta darle órdenes a la IA. El detalle de la última corrida está en [notas/evaluacion.md](notas/evaluacion.md).
+- **Ferretería:** cabe en lo acordado y se paga a la llave del comercio.
+- **Televisor:** no cabe, no alcanza el saldo y no se puede aprobar.
+- **Cocina:** pasa el tope y no se paga hasta que aprueban dos personas.
+- **Maestro de obra:** una cuenta de cobro escrita a mano.
+
+Hay que leer esto con cuidado. Las facturas son inventadas y son pocas. La prueba muestra que el flujo funciona de punta a punta; no dice qué tan bien lee la IA facturas reales, arrugadas o mal fotografiadas.
 
 ## Qué es real y qué es simulado
 
-- **Real:** las respuestas de la IA y las tasas de cambio de mercado, que salen de un servicio público (open.er-api.com) con una copia en `datos/tasas.json` por si no hay internet.
-- **Simulado:** personas, cuentas, saldos y movimientos. Las comisiones, el margen de cambio y los plazos son de ejemplo y están en `motor/cotizar.mjs`.
+- **Real:** las respuestas de la IA y los precios de Belo, que salen de su servicio público (`https://api.belo.app/public/price`). Hay una copia en `datos/precios-belo.json` por si no hay internet.
+- **Simulado:** las personas, sus ingresos, las cuentas, los saldos, los aportes, los pagos, los comercios y las facturas. Las facturas llevan el sello «Ejemplo para una demo».
+- **Rendimiento:** la pantalla dice que la plata rinde mientras espera, sin porcentajes. La ayuda de Belo dice que ese rendimiento es variable y no está garantizado.
 
 ## Cómo está armado
 
-- `servidor.mjs`: sirve las pantallas y expone `/api/revisar` y `/api/cotizar`.
-- `motor/instrucciones.mjs`: lo que sabe la IA en cada momento.
-- `motor/esquemas.mjs`: la forma fija de cada respuesta. El servidor la valida antes de mostrarla.
-- `motor/ia.mjs`: llama a Claude y devuelve la respuesta ya validada.
-- `motor/pedidos.mjs`: arma el pedido. El texto pegado va entre marcas para que la IA lo trate como material y no como órdenes.
-- `motor/cotizar.mjs`: calcula cuánto llega y cuándo por cada ruta, y da las tasas con las que la cajita muestra cada aporte en la moneda de quien lo pone.
-- `publico/`: las pantallas, en HTML, CSS y JavaScript sin dependencias.
-- `datos/`: ejemplos de la demo, respuestas guardadas, tasas guardadas y casos de prueba.
+- `servidor.mjs`: sirve las pantallas y las rutas. No tiene dependencias.
+- `motor/familia.mjs`: las reglas y las cuentas. Son funciones puras; el navegador usa el mismo archivo.
+- `motor/familia-ia.mjs`: lo que sabe la IA y la forma fija de sus respuestas.
+- `motor/familia-rutas.mjs`: las rutas de la alcancía. Revisa que la foto sea de verdad una imagen y que no pese más de 5 MB.
+- `motor/ia.mjs`: llama a Claude por la terminal, con o sin imagen, y valida la respuesta.
+- `motor/precios.mjs`: lee los precios de Belo y convierte entre monedas.
+- `publico/familia/`: las pantallas, en HTML, CSS y JavaScript sin dependencias.
+- `datos/`: el ejemplo, las facturas de muestra, las respuestas guardadas y la copia de precios.
+- `herramientas/`: las pruebas, el recorrido automático y los generadores de facturas y de respuestas guardadas.
 
 ## Límites
 
-- Es un prototipo: no se conecta a ninguna billetera ni procesa plata.
-- La prueba usa casos inventados y son pocos. No dice cómo se comportaría con usuarios reales.
-- Una revisión de la IA tarda entre 5 y 25 segundos.
-- No lee capturas de pantalla; hay que pegar el texto.
-- En la cajita, los aportes de los demás se simulan con un botón, y la prueba de 40 casos no la cubre.
+- No se conecta a ninguna billetera ni mueve plata. Los pagos son simulados y la pantalla lo dice.
+- La alcancía vive en el navegador: al recargar la página se pierde.
+- Cada lectura de la IA tarda entre 4 y 10 segundos.
+- Una factura falsa bien hecha pasa la lectura. Por eso aprueba una persona y el pago va al comercio, no a quien pide.
+- El aporte por porcentaje deja deducir cuánto gana el otro. En un producto real debería ser opcional.
+- Solo hay monedas que están en el servicio de precios de Belo. El euro no está.
+
+## Versión anterior
+
+En la raíz (`http://localhost:4173/`) sigue la primera versión de este fin de semana, «Ojo»: revisar un envío antes de mandarlo, hacer tres preguntas antes de pausar una cuenta y reconocer un falso soporte. Su prueba con 40 casos inventados está en [notas/evaluacion.md](notas/evaluacion.md). La alcancía nació de ahí y de lo que la propia ayuda de Belo dice sobre la plata de la familia ([notas/evidencia.md](notas/evidencia.md)).
+
+## Fuentes
+
+- Remesas a Colombia en 2025, con cifras del Banco de la República: [Valora Analitik](https://www.valoraanalitik.com/remesas-a-colombia-lograron-nuevo-record-historico-en-2025-superaron-los-us13-000-millones/) y [Portafolio](https://www.portafolio.co/economia/finanzas/remesas-que-recibe-colombia-marcaron-un-nuevo-record-en-el-2025-y-sobrepasaron-de-us-13-000-millones-486888).
+- Cuántas personas reciben remesas y cuánto: [La República](https://www.larepublica.co/economia/mas-de-dos-millones-de-colombianos-reciben-remesas-3972601), con datos de junio de 2024.
+- En qué se gastan: encuesta de 2016 citada en un [concepto del Banco de la República](https://banrep.gov.co/es/banco/junta-directiva/conceptos/jds-ca-06585). Es el dato nacional más reciente que encontramos.
+- Ponerle destino a la remesa: De Arcangelis y otros, 2015 ([NBER w20839](https://www.nber.org/papers/w20839)). Es un juego de laboratorio con migrantes filipinos en Roma, no la vida real.
+- Más control, más ahorro: Ashraf y otros, 2015 ([NBER w20024](https://www.nber.org/papers/w20024)).
+- Construmex: [Harvard ReVista](https://revista.drclas.harvard.edu/construmex), 2006.
+- Charla de preparación de Belo, del 24 de noviembre de 2026: [YouTube](https://www.youtube.com/watch?v=uy65j49e3No).
+- Alcancías de una sola persona: [artículo 15588575](https://intercom.help/belo/es/articles/15588575) de la ayuda de Belo.
