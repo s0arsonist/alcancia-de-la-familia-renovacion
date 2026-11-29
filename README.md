@@ -7,7 +7,7 @@ Una familia que vive en varios países aparta plata para un propósito. Cada qui
 Prototipo para el reto de Belo «Plata sin fronteras» del Hackathon 30X (27 al 29 de noviembre de 2026). No es la app oficial de Belo ni usa su marca. Las personas, los saldos, los pagos y las facturas son simulados.
 
 - **Demo en línea:** https://s0arsonist.github.io/alcancia-de-la-familia/
-- **Video del pitch (3 min 29 s):** https://s0arsonist.github.io/alcancia-de-la-familia/pitch/
+- **Video del pitch (1 min 36 s):** https://s0arsonist.github.io/alcancia-de-la-familia/pitch/
 
 ## El problema
 
@@ -157,7 +157,7 @@ Hay que leer esto con cuidado. Las facturas son inventadas y son pocas. La prueb
 - `publico/familia/`: las pantallas, en HTML, CSS y JavaScript sin dependencias. `datos.js` decide de dónde salen los datos: del servidor o, en la versión en línea, de lo guardado.
 - `datos/`: el ejemplo, las facturas de muestra, las respuestas guardadas y la copia de precios.
 - `herramientas/`: las pruebas, el recorrido automático y los generadores de facturas, de respuestas guardadas y del sitio.
-- `pitch/`: la página del video del pitch y el video. La voz es sintética; la demo que muestra es una grabación real.
+- `pitch/`: la página del video del pitch y el video. La voz está hecha con inteligencia artificial; la demo que muestra es una grabación real.
 - `docs/`: la versión en línea. La genera `herramientas/armar-sitio.mjs`; no se edita a mano.
 
 ## Límites
