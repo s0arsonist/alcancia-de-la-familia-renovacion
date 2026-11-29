@@ -12,6 +12,8 @@ export const REPOSITORIO = /^https:\/\/[^\s"'<>]+$/.test(raiz.dataset.repositori
 
 const aqui = (relativa) => new URL(relativa, import.meta.url).href;
 export const RUTA_OJO = aqui("../ojo.svg");
+// La página del video del pitch. Solo existe en el sitio en línea.
+export const RUTA_VIDEO = aqui("../pitch/");
 export const rutaFoto = (archivo) => aqui(`facturas/${archivo}`);
 
 const VIGENCIA_PRECIOS_MS = 60 * 1000;

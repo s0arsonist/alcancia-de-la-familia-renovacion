@@ -6,6 +6,9 @@ Una familia que vive en varios países aparta plata para un propósito. Cada qui
 
 Prototipo para el reto de Belo «Plata sin fronteras» del Hackathon 30X (27 al 29 de noviembre de 2026). No es la app oficial de Belo ni usa su marca. Las personas, los saldos, los pagos y las facturas son simulados.
 
+- **Demo en línea:** https://s0arsonist.github.io/alcancia-de-la-familia/
+- **Video del pitch (3 min 29 s):** https://s0arsonist.github.io/alcancia-de-la-familia/pitch/
+
 ## El problema
 
 - **Es mucha plata y mucha gente.** Colombia recibió 13.098 millones de dólares en remesas en 2025. En 2024 las recibían cerca de 2,1 millones de personas, entre 470 y 506 dólares al mes cada una.
@@ -103,6 +106,8 @@ Ese comando borra `docs/` y la arma de nuevo. Frente a la versión local cambia 
 - **No se escribe un caso propio ni se sube una foto propia.** La pantalla explica que eso funciona en la versión local.
 - **Los precios de Belo se leen desde el navegador.** Si el servicio no responde, se usa la copia guardada y la pantalla dice de qué fecha es.
 
+El mismo comando copia la página del video, que está en `pitch/`, a `docs/pitch/`.
+
 Las reglas, las cuentas y las pantallas son los mismos archivos de la versión local. Con `--repositorio` y la dirección del repositorio, el aviso de la pantalla enlaza a este README.
 
 Para verla en tu computador:
@@ -152,6 +157,7 @@ Hay que leer esto con cuidado. Las facturas son inventadas y son pocas. La prueb
 - `publico/familia/`: las pantallas, en HTML, CSS y JavaScript sin dependencias. `datos.js` decide de dónde salen los datos: del servidor o, en la versión en línea, de lo guardado.
 - `datos/`: el ejemplo, las facturas de muestra, las respuestas guardadas y la copia de precios.
 - `herramientas/`: las pruebas, el recorrido automático y los generadores de facturas, de respuestas guardadas y del sitio.
+- `pitch/`: la página del video del pitch y el video. La voz es sintética; la demo que muestra es una grabación real.
 - `docs/`: la versión en línea. La genera `herramientas/armar-sitio.mjs`; no se edita a mano.
 
 ## Límites

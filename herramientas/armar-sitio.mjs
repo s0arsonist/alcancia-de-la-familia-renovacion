@@ -37,6 +37,14 @@ async function pagina() {
   return html;
 }
 
+// La página del video del pitch es la de pitch/, con la dirección del repositorio si se dio.
+async function paginaDelVideo() {
+  const pagina = await readFile(origen("pitch/index.html"), "utf8");
+  const etiqueta = '<html lang="es">';
+  if (pagina.split(etiqueta).length !== 2) throw new Error("pitch/index.html cambió: esperaba una sola vez la etiqueta html.");
+  return pagina.replace(etiqueta, () => `<html lang="es"${repositorio ? ` data-repositorio="${repositorio}"` : ""}>`);
+}
+
 // Cada ejemplo necesita su respuesta guardada: sin ella, en el sitio ese ejemplo no respondería.
 async function respuestas() {
   const guardadas = JSON.parse(await readFile(origen("datos/respaldo-familia.json"), "utf8"));
@@ -56,23 +64,28 @@ const COPIAS = [
   ["motor/cambio.mjs", "familia/cambio.js"],
   ["datos/precios-belo.json", "familia/guardado/precios.json"],
   ...ejemplosFamilia.facturas.map((f) => [`datos/facturas/${f.archivo}`, `familia/facturas/${f.archivo}`]),
+  ["pitch/alcancia-de-la-familia.mp4", "pitch/alcancia-de-la-familia.mp4"],
+  ["pitch/portada.jpg", "pitch/portada.jpg"],
 ];
 
 const html = await pagina();
+const video = await paginaDelVideo();
 const guardadas = await respuestas();
 
 await rm(DESTINO, { recursive: true, force: true });
 await mkdir(destino("familia/facturas"), { recursive: true });
 await mkdir(destino("familia/guardado"), { recursive: true });
+await mkdir(destino("pitch"), { recursive: true });
 
 await writeFile(destino("index.html"), html);
+await writeFile(destino("pitch/index.html"), video);
 // Sin este archivo, GitHub Pages pasa el sitio por Jekyll, que no hace falta aquí.
 await writeFile(destino(".nojekyll"), "");
 await writeFile(destino("familia/guardado/respuestas.json"), JSON.stringify(guardadas));
 await writeFile(destino("familia/guardado/ejemplos.json"), JSON.stringify(ejemplosFamilia));
 for (const [de, a] of COPIAS) await copyFile(origen(de), destino(a));
 
-const archivos = ["index.html", ".nojekyll", "familia/guardado/respuestas.json", "familia/guardado/ejemplos.json", ...COPIAS.map(([, a]) => a)];
+const archivos = ["index.html", "pitch/index.html", ".nojekyll", "familia/guardado/respuestas.json", "familia/guardado/ejemplos.json", ...COPIAS.map(([, a]) => a)];
 let peso = 0;
 for (const a of archivos) peso += (await stat(destino(a))).size;
 const { fecha } = JSON.parse(await readFile(origen("datos/precios-belo.json"), "utf8"));

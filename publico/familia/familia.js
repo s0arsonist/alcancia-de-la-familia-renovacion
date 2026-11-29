@@ -3,7 +3,7 @@
 // Los datos llegan por datos.js: del servidor o, en el sitio en línea, de respuestas guardadas.
 
 import { proponerAportes, revisarGasto, aprobadoresNecesarios, faltanPorAprobar, resumen, categoriaPermitida, MONEDA_DE_PAIS, MONEDA_DE_FACTURA } from "./reglas.js";
-import { datos, SIN_SERVIDOR, REPOSITORIO, RUTA_OJO, rutaFoto } from "./datos.js";
+import { datos, SIN_SERVIDOR, REPOSITORIO, RUTA_OJO, RUTA_VIDEO, rutaFoto } from "./datos.js";
 
 const BASE = "USDT";
 const ETIQUETA = { USDT: "USD₮", USD: "USD", COLt: "COP", CHLt: "CLP", ARGt: "ARS", BRAt: "BRL", MEXt: "MXN", PERt: "PEN", BOLt: "BOB" };
@@ -403,7 +403,7 @@ function cintaHtml() {
       <label class="interruptor"><input type="checkbox" data-sin-internet ${estado.sinInternet ? "checked" : ""} ${SIN_SERVIDOR ? "disabled" : ""}> Modo sin internet</label>
       <button class="boton-chico" data-a="reiniciar">Reiniciar</button>
     </div>
-    ${SIN_SERVIDOR ? `<p class="en-linea"><b>Versión en línea.</b> Aquí la IA responde con respuestas guardadas. Para verla leer en vivo, corre el proyecto en tu computador: ${REPOSITORIO ? `<a href="${esc(REPOSITORIO)}#readme" target="_blank" rel="noopener">el README</a>` : "el README"} dice cómo.</p>` : ""}`;
+    ${SIN_SERVIDOR ? `<p class="en-linea"><b>Versión en línea.</b> Aquí la IA responde con respuestas guardadas. Para verla leer en vivo, corre el proyecto en tu computador: ${REPOSITORIO ? `<a href="${esc(REPOSITORIO)}#readme" target="_blank" rel="noopener">el README</a>` : "el README"} dice cómo. <a href="${RUTA_VIDEO}">Ver el video del pitch</a>.</p>` : ""}`;
 }
 
 function quienesHtml() {
