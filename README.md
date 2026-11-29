@@ -28,7 +28,7 @@ La demo cuenta una historia: Laura vive en Estados Unidos, su hermano Andrés en
 | 1. Crear | Laura | Escribe para qué es, con sus palabras. La IA lo convierte en una alcancía: nombre, meta, quién aporta, quién compra, qué tipos de gasto caben y desde qué monto aprueban dos personas |
 | 2. Aportar | Laura y Andrés | La app propone el mismo porcentaje del ingreso para cada uno, no partes iguales. Cada aporte se ve en la moneda de quien lo pone y en lo que llega, con los precios que publica Belo. La plata espera en dólares digitales |
 | 3. Pedir | Rosa | Toma la foto de la factura o de la cuenta de cobro. La IA lee el comercio, los renglones, el total y la llave de pago, y dice si cabe en lo acordado |
-| 4. Aprobar | Laura | Ve la foto, lo que se leyó, las revisiones de la app, el costo y lo que queda. Aprueba o rechaza. Si aprueba, el pago sale directo a la llave del comercio |
+| 4. Aprobar | Laura | Ve la foto, lo que se leyó, las revisiones de la app, el costo y lo que queda. Aprueba o rechaza. Si aprueba, elige a dónde sale el pago: directo a la llave del comercio o a la cuenta de Rosa, para que ella pague |
 | 5. Registro | Todos | Cuánto juntaron, cuánto pagaron, cuánto queda y en qué se fue, con cada factura |
 
 La pantalla muestra dos teléfonos a la vez: el de quien aporta y el de quien compra.
@@ -75,7 +75,7 @@ Se apoya en lo que Belo ya tiene: alcancías con meta, pagos con llave Bre-B y c
 3. La aprobación de cada gasto, con dos personas si pasa un tope.
 4. La lectura de la factura, que deja el registro hecho.
 
-Queda un punto abierto, que es de Belo: sus reglas de hoy sobre pagos familiares. La propuesta es que la alcancía declare la actividad esperada y que la plata solo salga a comercios, con factura.
+Queda un punto abierto, que es de Belo: sus reglas de hoy sobre pagos familiares. La propuesta es que la alcancía declare la actividad esperada, que cada gasto lleve su factura y que el pago salga, siempre que se pueda, directo al comercio.
 
 ## Cómo correrlo
 
@@ -130,7 +130,7 @@ El recorrido necesita el servidor encendido y Google Chrome. Las cuatro facturas
 - **Ferretería:** cabe en lo acordado y se paga a la llave del comercio.
 - **Televisor:** no cabe, no alcanza el saldo y no se puede aprobar.
 - **Cocina:** pasa el tope y no se paga hasta que aprueban dos personas.
-- **Maestro de obra:** una cuenta de cobro escrita a mano.
+- **Maestro de obra:** una cuenta de cobro escrita a mano. El pago sale a la cuenta de Rosa, para que ella le pague.
 
 Hay que leer esto con cuidado. Las facturas son inventadas y son pocas. La prueba muestra que el flujo funciona de punta a punta; no dice qué tan bien lee la IA facturas reales, arrugadas o mal fotografiadas.
 
@@ -159,7 +159,7 @@ Hay que leer esto con cuidado. Las facturas son inventadas y son pocas. La prueb
 - No se conecta a ninguna billetera ni mueve plata. Los pagos son simulados y la pantalla lo dice.
 - La alcancía vive en el navegador: al recargar la página se pierde.
 - Cada lectura de la IA tarda entre 4 y 10 segundos.
-- Una factura falsa bien hecha pasa la lectura. Por eso aprueba una persona y el pago va al comercio, no a quien pide.
+- Una factura falsa bien hecha pasa la lectura. Por eso aprueba una persona y el pago sale, siempre que se pueda, directo al comercio.
 - El aporte por porcentaje deja deducir cuánto gana el otro. En un producto real debería ser opcional.
 - Solo hay monedas que están en el servicio de precios de Belo. El euro no está.
 

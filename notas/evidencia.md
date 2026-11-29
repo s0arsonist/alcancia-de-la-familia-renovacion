@@ -2,6 +2,8 @@
 
 Revisión del 28/11/2026. Regla de trabajo: antes de construir algo, mirar qué tiene Belo hoy y si hay pruebas de que el problema existe.
 
+**Nota del 28/11 en la noche.** Esta revisión se hizo en la mañana, sobre la primera versión («Ojo»). Después de hablar con mentores del hackatón, la alcancía compartida se rediseñó para el riesgo que aparece en la tabla: cada persona conserva su cuenta, el grupo declara por adelantado para qué es la plata y cada gasto lleva su factura. El resultado es la «Alcancía de la familia», que está en el [README](../README.md). Las reglas de Belo sobre pagos familiares siguen siendo un punto abierto, y definirlo le corresponde a Belo.
+
 ## Fuentes
 
 - **Lo que Belo dice por escrito:** su centro de ayuda completo (234 artículos en español, leídos el 28/11) y sus términos y condiciones. Los enlaces son `https://intercom.help/belo/es/articles/<número>`.
