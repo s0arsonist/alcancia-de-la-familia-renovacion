@@ -88,7 +88,7 @@ Necesitas Node 20 o más reciente y [Claude Code](https://claude.com/claude-code
 node servidor.mjs
 ```
 
-Abre `http://localhost:4173/familia/`, toca «Armar la alcancía» y sigue la guía de la derecha. En una ventana ancha se ven los dos teléfonos lado a lado.
+Abre `http://localhost:4173/familia/`, toca «Armar la alcancía» y sigue la frase de arriba, que narra cada paso. En una ventana ancha se ven los dos teléfonos lado a lado, a la escala de la pantalla.
 
 Sin Claude Code, marca «Modo sin internet»: los ejemplos responden con respuestas guardadas.
 
