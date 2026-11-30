@@ -62,6 +62,10 @@ const COPIAS = [
   ["publico/familia/datos.js", "familia/datos.js"],
   ["publico/familia/marca/belo-blanco.svg", "familia/marca/belo-blanco.svg"],
   ["publico/familia/marca/belo-icono.svg", "familia/marca/belo-icono.svg"],
+  ["publico/familia/banderas/us.svg", "familia/banderas/us.svg"],
+  ["publico/familia/banderas/cl.svg", "familia/banderas/cl.svg"],
+  ["publico/familia/banderas/co.svg", "familia/banderas/co.svg"],
+  ["publico/familia/banderas/LICENSE.txt", "familia/banderas/LICENSE.txt"],
   ["publico/familia/letra/InterVariable.woff2", "familia/letra/InterVariable.woff2"],
   ["publico/familia/letra/LICENSE.txt", "familia/letra/LICENSE.txt"],
   ["motor/familia.mjs", "familia/reglas.js"],
@@ -81,6 +85,7 @@ await mkdir(destino("familia/facturas"), { recursive: true });
 await mkdir(destino("familia/guardado"), { recursive: true });
 await mkdir(destino("familia/letra"), { recursive: true });
 await mkdir(destino("familia/marca"), { recursive: true });
+await mkdir(destino("familia/banderas"), { recursive: true });
 await mkdir(destino("pitch"), { recursive: true });
 
 await writeFile(destino("index.html"), html);

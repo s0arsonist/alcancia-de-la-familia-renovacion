@@ -29,7 +29,7 @@ La demo cuenta una historia: Laura vive en Estados Unidos, su hermano Andrés en
 | Paso | Quién | Qué pasa |
 | --- | --- | --- |
 | 1. Crear | Laura | Escribe para qué es, con sus palabras. La IA lo convierte en una alcancía: nombre, meta, quién aporta, quién compra, qué tipos de gasto caben y desde qué monto aprueban dos personas |
-| 2. Aportar | Laura y Andrés | La app propone el mismo porcentaje del ingreso para cada uno, no partes iguales. Cada aporte se ve en la moneda de quien lo pone y en lo que llega, con los precios que publica Belo. La plata espera en dólares digitales |
+| 2. Aportar | Laura y Andrés | La app propone el mismo porcentaje del ingreso para cada uno, no partes iguales. Antes de mandar, cada quien ve el camino de su plata: lo que pone en su moneda, lo que llega a la alcancía y lo que vale en Colombia, con la tasa de hoy y lo que cuesta el cambio frente al punto medio entre compra y venta. Todo sale de los precios que publica Belo. La plata espera en dólares digitales |
 | 3. Pedir | Rosa | Toma la foto de la factura o de la cuenta de cobro. La IA lee el comercio, los renglones, el total y la llave de pago, y dice si cabe en lo acordado |
 | 4. Aprobar | Laura | Ve la foto, lo que se leyó, las revisiones de la app, el costo y lo que queda. Aprueba o rechaza. Si aprueba, elige a dónde sale el pago: directo a la llave del comercio o a la cuenta de Rosa, para que ella pague |
 | 5. Registro | Todos | Cuánto juntaron, cuánto pagaron, cuánto queda y en qué se fue, con cada factura |
@@ -125,7 +125,7 @@ Corridas el 28 de noviembre de 2026.
 | Comando | Qué revisa | Resultado |
 | --- | --- | --- |
 | `node herramientas/probar-familia.mjs` | Las reglas: aporte por ingreso, categorías, suma de renglones, factura repetida, saldo, tope y quién aprueba | 20 de 20 |
-| `node herramientas/probar-precios.mjs` | La lectura de los precios de Belo y las conversiones | 24 de 24 |
+| `node herramientas/probar-precios.mjs` | La lectura de los precios de Belo, las conversiones y el costo del cambio | 27 de 27 |
 | `node herramientas/recorrer-familia.mjs` | El flujo completo con la IA real, en un Chrome sin ventana: crear, aportar, cuatro facturas, aprobar, rechazar y registro | Pasa. La IA tardó entre 4,5 y 6,9 segundos por lectura |
 | `node herramientas/recorrer-familia.mjs --sin-internet` | El mismo flujo con las respuestas guardadas | Pasa |
 | `node herramientas/recorrer-familia.mjs --sin-internet --url http://localhost:4180 --ruta /` | El mismo flujo en la versión en línea, sin servidor | Pasa |

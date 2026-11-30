@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { precios, convertir, diferenciaPct, NOMBRES } from "../motor/precios.mjs";
+import { costoDelCambio } from "../motor/cambio.mjs";
 
 const guardados = JSON.parse(await readFile(fileURLToPath(new URL("../datos/precios-belo.json", import.meta.url)), "utf8"));
 const par = (codigo) => guardados.pares.find((p) => p.pairCode === codigo);
@@ -258,6 +259,37 @@ test("a los 60 segundos vuelve a pedir", async (t) => {
   t.mock.timers.tick(1);
   await precios({ traer });
   assert.equal(traer.mock.callCount(), 2);
+});
+
+test("costoDelCambio: comprar USDT con CLP cuesta lo que va del ask al punto medio", async () => {
+  const r = await cambiar("CHLt", "USDT", 155428);
+  const { ask, bid } = par("USDT/CHLt");
+  const medio = (Number(ask) + Number(bid)) / 2;
+  const costo = costoDelCambio(guardados.pares, r.tramos);
+  assert.ok(Math.abs(costo - (1 - medio / Number(ask))) < 1e-12);
+  assert.ok(Math.abs(155428 * costo - (155428 - r.recibe * medio)) < 1e-6, "el costo en pesos es lo que se pone menos lo que valdría al punto medio");
+});
+
+test("costoDelCambio: vender USDT por COP cuesta lo que va del bid al punto medio; USD a USDT no cuesta nada", async () => {
+  const r = await cambiar("USDT", "COLt", 100);
+  const { ask, bid } = par("USDT/COLt");
+  const medio = (Number(ask) + Number(bid)) / 2;
+  assert.ok(Math.abs(costoDelCambio(guardados.pares, r.tramos) - (1 - Number(bid) / medio)) < 1e-12);
+  assert.equal(costoDelCambio(guardados.pares, (await cambiar("USD", "USDT", 452.15)).tramos), 0);
+  assert.equal(costoDelCambio(guardados.pares, []), 0);
+});
+
+test("costoDelCambio: con dos tramos los costos se encadenan y quedan por debajo de la diferencia entre compra y venta", async () => {
+  const r = await cambiar("BRL", "COLt", 1000);
+  assert.equal(r.tramos.length, 2);
+  const esperado = 1 - r.tramos.reduce((resto, t) => {
+    const p = par(t.par);
+    const medio = (Number(p.ask) + Number(p.bid)) / 2;
+    return resto * (t.lado === "compra" ? medio / Number(p.ask) : Number(p.bid) / medio);
+  }, 1);
+  const costo = costoDelCambio(guardados.pares, r.tramos);
+  assert.ok(Math.abs(costo - esperado) < 1e-12);
+  assert.ok(costo > 0 && costo * 100 < r.tramos.reduce((s, t) => s + diferenciaPct(par(t.par)), 0));
 });
 
 test("ninguna prueba intentó salir a la red", () => {
