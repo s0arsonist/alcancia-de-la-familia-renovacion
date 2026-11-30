@@ -75,3 +75,16 @@ export function diferenciaPct(par) {
 export function diferenciaDelCambio(pares, tramos) {
   return tramos.reduce((suma, t) => suma + diferenciaPct(pares.find((p) => p.pairCode === t.par)), 0);
 }
+
+// Lo que cuesta un cambio frente al punto medio entre compra y venta de cada par, como proporción del monto (0,0143 es 1,43 %).
+// Comprar paga el precio ask y vender recibe el bid; en el punto medio no se perdería nada. Con dos tramos, los costos se encadenan.
+export function costoDelCambio(pares, tramos) {
+  const queda = tramos.reduce((resto, t) => {
+    const p = pares.find((x) => x.pairCode === t.par);
+    const ask = Number(p.ask);
+    const bid = Number(p.bid);
+    const medio = (ask + bid) / 2;
+    return resto * (t.lado === "compra" ? medio / ask : bid / medio);
+  }, 1);
+  return 1 - queda;
+}

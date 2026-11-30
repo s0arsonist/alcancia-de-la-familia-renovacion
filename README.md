@@ -4,9 +4,11 @@ La plata de la familia llega con destino, y todos ven en qué se fue.
 
 Una familia que vive en varios países aparta plata para un propósito. Cada quien aporta desde su cuenta y en su moneda. Quien hace las compras pide con la foto de la factura, una persona aprueba, el pago sale al comercio y el gasto queda anotado para todos.
 
-Prototipo para el reto de Belo «Plata sin fronteras» del Hackathon 30X (27 al 29 de noviembre de 2026). No es la app oficial de Belo ni usa su marca. Las personas, los saldos, los pagos y las facturas son simulados.
+Prototipo para el reto de Belo «Plata sin fronteras» del Hackathon 30X (27 al 29 de noviembre de 2026). No es la app oficial de Belo: esta versión usa su logo y sus colores solo para mostrar cómo se vería dentro de la app. Las personas, los saldos, los pagos y las facturas son simulados.
 
-- **Demo en línea:** https://s0arsonist.github.io/alcancia-de-la-familia/
+- **Las dos versiones en línea:** https://s0arsonist.github.io/alcancia-de-la-familia-renovacion/
+  - **V1, la entregada al cierre (29/11):** [demo](https://s0arsonist.github.io/alcancia-de-la-familia-renovacion/v1/) y [repositorio](https://github.com/s0arsonist/alcancia-de-la-familia).
+  - **V2, renovada para el Demo Day (30/11):** [demo](https://s0arsonist.github.io/alcancia-de-la-familia-renovacion/v2/) y este repositorio, rama `demo-day`.
 - **Video del pitch (1 min 36 s):** https://s0arsonist.github.io/alcancia-de-la-familia/pitch/
 
 ## El problema
@@ -29,7 +31,7 @@ La demo cuenta una historia: Laura vive en Estados Unidos, su hermano Andrés en
 | Paso | Quién | Qué pasa |
 | --- | --- | --- |
 | 1. Crear | Laura | Escribe para qué es, con sus palabras. La IA lo convierte en una alcancía: nombre, meta, quién aporta, quién compra, qué tipos de gasto caben y desde qué monto aprueban dos personas |
-| 2. Aportar | Laura y Andrés | La app propone el mismo porcentaje del ingreso para cada uno, no partes iguales. Cada aporte se ve en la moneda de quien lo pone y en lo que llega, con los precios que publica Belo. La plata espera en dólares digitales |
+| 2. Aportar | Laura y Andrés | La app propone el mismo porcentaje del ingreso para cada uno, no partes iguales. Antes de mandar, cada quien ve el camino de su plata: lo que pone en su moneda, lo que llega a la alcancía y lo que vale en Colombia, con la tasa de hoy y lo que cuesta el cambio frente al punto medio entre compra y venta. Todo sale de los precios que publica Belo. La plata espera en dólares digitales |
 | 3. Pedir | Rosa | Toma la foto de la factura o de la cuenta de cobro. La IA lee el comercio, los renglones, el total y la llave de pago, y dice si cabe en lo acordado |
 | 4. Aprobar | Laura | Ve la foto, lo que se leyó, las revisiones de la app, el costo y lo que queda. Aprueba o rechaza. Si aprueba, elige a dónde sale el pago: directo a la llave del comercio o a la cuenta de Rosa, para que ella pague |
 | 5. Registro | Todos | Cuánto juntaron, cuánto pagaron, cuánto queda y en qué se fue, con cada factura |
@@ -88,7 +90,7 @@ Necesitas Node 20 o más reciente y [Claude Code](https://claude.com/claude-code
 node servidor.mjs
 ```
 
-Abre `http://localhost:4173/familia/`, toca «Armar la alcancía» y sigue la guía de la derecha. En una ventana ancha se ven los dos teléfonos lado a lado.
+Abre `http://localhost:4173/familia/`, toca «Armar la alcancía» y sigue la frase de arriba, que narra cada paso. En una ventana ancha se ven los dos teléfonos lado a lado, a la escala de la pantalla.
 
 Sin Claude Code, marca «Modo sin internet»: los ejemplos responden con respuestas guardadas.
 
@@ -125,7 +127,7 @@ Corridas el 28 de noviembre de 2026.
 | Comando | Qué revisa | Resultado |
 | --- | --- | --- |
 | `node herramientas/probar-familia.mjs` | Las reglas: aporte por ingreso, categorías, suma de renglones, factura repetida, saldo, tope y quién aprueba | 20 de 20 |
-| `node herramientas/probar-precios.mjs` | La lectura de los precios de Belo y las conversiones | 24 de 24 |
+| `node herramientas/probar-precios.mjs` | La lectura de los precios de Belo, las conversiones y el costo del cambio | 27 de 27 |
 | `node herramientas/recorrer-familia.mjs` | El flujo completo con la IA real, en un Chrome sin ventana: crear, aportar, cuatro facturas, aprobar, rechazar y registro | Pasa. La IA tardó entre 4,5 y 6,9 segundos por lectura |
 | `node herramientas/recorrer-familia.mjs --sin-internet` | El mismo flujo con las respuestas guardadas | Pasa |
 | `node herramientas/recorrer-familia.mjs --sin-internet --url http://localhost:4180 --ruta /` | El mismo flujo en la versión en línea, sin servidor | Pasa |

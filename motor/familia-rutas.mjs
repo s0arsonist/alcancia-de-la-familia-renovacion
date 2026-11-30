@@ -6,7 +6,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { preguntar } from "./ia.mjs";
 import { convertir, precios } from "./precios.mjs";
-import { diferenciaDelCambio } from "./cambio.mjs";
+import { diferenciaDelCambio, costoDelCambio } from "./cambio.mjs";
 import { pedidoAlcancia, pedidoFactura } from "./familia-ia.mjs";
 import { ejemplosFamilia } from "../datos/ejemplos-familia.mjs";
 
@@ -78,7 +78,7 @@ async function convertirMonto(req, res) {
   try {
     const cambio = await convertir({ de, a, monto });
     const { pares } = await precios();
-    json(res, 200, { ...cambio, diferenciaPct: diferenciaDelCambio(pares, cambio.tramos) });
+    json(res, 200, { ...cambio, diferenciaPct: diferenciaDelCambio(pares, cambio.tramos), costoPct: costoDelCambio(pares, cambio.tramos) * 100 });
   } catch (e) {
     json(res, 400, { error: e.message });
   }

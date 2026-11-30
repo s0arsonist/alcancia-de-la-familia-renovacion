@@ -17,7 +17,7 @@ const PUBLICO = join(RAIZ, "publico");
 const RUTA_RESPALDO = join(RAIZ, "datos", "respaldo.json");
 const PUERTO = Number(process.env.PORT || 4173);
 
-const TIPOS = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png" };
+const TIPOS = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2" };
 
 async function respaldo() {
   if (!existsSync(RUTA_RESPALDO)) return {};

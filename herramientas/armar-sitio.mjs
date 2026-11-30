@@ -22,7 +22,7 @@ if (repositorio && !/^https:\/\/[^\s"'<>]+$/.test(repositorio)) {
 const CAMBIOS_DE_LA_PAGINA = [
   ["<!doctype html>", "<!doctype html>\n<!-- Generado por herramientas/armar-sitio.mjs. No lo edites a mano. -->"],
   ['<html lang="es">', `<html lang="es" data-modo="sin-servidor"${repositorio ? ` data-repositorio="${repositorio}"` : ""}>`],
-  ['href="../ojo.svg"', 'href="ojo.svg"'],
+  ['href="marca/belo-icono.svg"', 'href="familia/marca/belo-icono.svg"'],
   ['href="../app.css"', 'href="app.css"'],
   ['href="familia.css"', 'href="familia/familia.css"'],
   ['src="familia.js"', 'src="familia/familia.js"'],
@@ -60,6 +60,14 @@ const COPIAS = [
   ["publico/familia/familia.css", "familia/familia.css"],
   ["publico/familia/familia.js", "familia/familia.js"],
   ["publico/familia/datos.js", "familia/datos.js"],
+  ["publico/familia/marca/belo-blanco.svg", "familia/marca/belo-blanco.svg"],
+  ["publico/familia/marca/belo-icono.svg", "familia/marca/belo-icono.svg"],
+  ["publico/familia/banderas/us.svg", "familia/banderas/us.svg"],
+  ["publico/familia/banderas/cl.svg", "familia/banderas/cl.svg"],
+  ["publico/familia/banderas/co.svg", "familia/banderas/co.svg"],
+  ["publico/familia/banderas/LICENSE.txt", "familia/banderas/LICENSE.txt"],
+  ["publico/familia/letra/InterVariable.woff2", "familia/letra/InterVariable.woff2"],
+  ["publico/familia/letra/LICENSE.txt", "familia/letra/LICENSE.txt"],
   ["motor/familia.mjs", "familia/reglas.js"],
   ["motor/cambio.mjs", "familia/cambio.js"],
   ["datos/precios-belo.json", "familia/guardado/precios.json"],
@@ -75,6 +83,9 @@ const guardadas = await respuestas();
 await rm(DESTINO, { recursive: true, force: true });
 await mkdir(destino("familia/facturas"), { recursive: true });
 await mkdir(destino("familia/guardado"), { recursive: true });
+await mkdir(destino("familia/letra"), { recursive: true });
+await mkdir(destino("familia/marca"), { recursive: true });
+await mkdir(destino("familia/banderas"), { recursive: true });
 await mkdir(destino("pitch"), { recursive: true });
 
 await writeFile(destino("index.html"), html);

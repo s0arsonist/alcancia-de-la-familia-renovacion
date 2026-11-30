@@ -3,7 +3,7 @@
 // y de los precios públicos de Belo, leídos desde el navegador con la misma regla de cambio que usa el servidor.
 // El modo no se adivina: herramientas/armar-sitio.mjs marca el HTML que genera con data-modo="sin-servidor".
 
-import { enVivo, convertirCon, diferenciaDelCambio } from "./cambio.js";
+import { enVivo, convertirCon, diferenciaDelCambio, costoDelCambio } from "./cambio.js";
 
 const raiz = document.documentElement;
 export const SIN_SERVIDOR = raiz.dataset.modo === "sin-servidor";
@@ -11,10 +11,12 @@ export const SIN_SERVIDOR = raiz.dataset.modo === "sin-servidor";
 export const REPOSITORIO = /^https:\/\/[^\s"'<>]+$/.test(raiz.dataset.repositorio || "") ? raiz.dataset.repositorio : "";
 
 const aqui = (relativa) => new URL(relativa, import.meta.url).href;
-export const RUTA_OJO = aqui("../ojo.svg");
+export const RUTA_BELO = aqui("marca/belo-blanco.svg");
+export const RUTA_ICONO = aqui("marca/belo-icono.svg");
 // La página del video del pitch. Solo existe en el sitio en línea.
 export const RUTA_VIDEO = aqui("../pitch/");
 export const rutaFoto = (archivo) => aqui(`facturas/${archivo}`);
+export const rutaBandera = (codigo) => aqui(`banderas/${codigo}.svg`);
 
 const VIGENCIA_PRECIOS_MS = 60 * 1000;
 
@@ -77,7 +79,7 @@ const sinServidor = {
   async convertir(de, a, monto) {
     const { pares, fecha, fuente } = await preciosDeHoy();
     const cambio = convertirCon({ pares, de, a, monto: Number(monto) });
-    return { ...cambio, fecha, fuente, diferenciaPct: diferenciaDelCambio(pares, cambio.tramos) };
+    return { ...cambio, fecha, fuente, diferenciaPct: diferenciaDelCambio(pares, cambio.tramos), costoPct: costoDelCambio(pares, cambio.tramos) * 100 };
   },
 };
 

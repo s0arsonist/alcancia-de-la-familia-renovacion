@@ -103,6 +103,8 @@ const accion = (lado, a, extra = "") => `${lado} [data-a="${a}"]${extra}`;
 let numero = 0;
 async function captura(nombre) {
   await pausa(200);
+  // Espera a que terminen los movimientos que no se repiten, como los renglones que aparecen tras la lectura.
+  await evaluar(`Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))).then(() => true)`);
   let recorte = {};
   if (PAGINA_COMPLETA) {
     const { cssContentSize } = await cdp("Page.getLayoutMetrics");
@@ -184,8 +186,12 @@ try {
 
   // Paso 2 · Aportar: cada quien desde su teléfono
   const trasLaura = await aportar("m0");
+  await verComo("m1");
+  assert.match(await texto(`${IZQ} .camino`), /Andrés pone[\s\S]*CLP[\s\S]*A la alcancía[\s\S]*USDT[\s\S]*En Colombia[\s\S]*COP/, "el camino del aporte de Andrés");
+  assert.match(await texto(`${IZQ} .tasa`), /1 USDT = CLP\s[\d.]+\. El cambio cuesta CLP\s[\d.]+ \([\d,]+ %\)/, "la tasa y el costo del cambio de Andrés");
+  await captura("aporte-andres");
   const trasAndres = await aportar("m1");
-  assert.ok(Math.abs(trasAndres - 600) < 0.5, `con los dos aportes debería haber 600 USD₮ y hay ${trasAndres}`);
+  assert.ok(Math.abs(trasAndres - 600) < 0.5, `con los dos aportes debería haber 600 USDT y hay ${trasAndres}`);
   await captura("aportes-hechos");
 
   // Paso 3 · Pedir: la ferretería
@@ -208,9 +214,8 @@ try {
   await alFondo(IZQ);
   await captura("solicitud-ferreteria-abajo");
   await tocar(accion(IZQ, "aprobar"));
-  await existe(`${IZQ} .decidido`);
-  assert.match(await texto(`${IZQ} .decidido`), /directo a .*@ferrealero/);
-  await alFondo(IZQ);
+  await existe(`${IZQ} .pagado`);
+  assert.match(await texto(IZQ), /Pago enviado[\s\S]*Ferretería El Alero[\s\S]*@ferrealero[\s\S]*Aprobó\s+Laura/);
   await captura("pagado-ferreteria");
   await volverALaAlcancia(IZQ);
   const trasFerreteria = await saldo();
@@ -243,13 +248,15 @@ try {
   await captura("solicitud-cocina-dos-aprobaciones");
   await tocar(accion(IZQ, "aprobar"));
   await esperar(`/Ya la aprobaste/.test(${q(IZQ)}.innerText)`, "el aviso de que falta la otra aprobación");
-  assert.equal(await evaluar(`Boolean(${q(`${IZQ} .decidido`)})`), false, "con una sola aprobación todavía no se paga");
+  assert.equal(await evaluar(`Boolean(${q(`${IZQ} .pagado`)} || ${q(`${IZQ} .decidido`)})`), false, "con una sola aprobación todavía no se paga");
   await verComo("m1");
   await existe(accion(IZQ, "aprobar"));
   await alFondo(IZQ);
   await captura("solicitud-cocina-segunda-persona");
   await tocar(accion(IZQ, "aprobar"));
-  await existe(`${IZQ} .decidido`);
+  await existe(`${IZQ} .pagado`);
+  assert.match(await texto(IZQ), /Aprobaron\s+Laura y Andrés/);
+  await captura("pagado-cocina-dos-aprobaciones");
   await volverALaAlcancia(IZQ);
   const trasCocina = await saldo();
   assert.ok(Math.abs(trasCocina - (conSegundaRonda - 1526000 / 3441.24)) < 1.5, `saldo tras la cocina: ${trasCocina}`);
@@ -263,8 +270,9 @@ try {
   await abrirPendiente();
   await tocar(accion(IZQ, "salida", '[data-v="cuenta"]'));
   await tocar(accion(IZQ, "aprobar"));
-  await existe(`${IZQ} .decidido`);
-  assert.match(await texto(`${IZQ} .decidido`), /a la cuenta de/);
+  await existe(`${IZQ} .pagado`);
+  assert.match(await texto(IZQ), /A la cuenta de\s+Rosa[\s\S]*Para pagarle a/);
+  await captura("pagado-maestro");
 
   // Paso 5 · Registro: lo mismo en los dos teléfonos
   await volverALaAlcancia(IZQ);
