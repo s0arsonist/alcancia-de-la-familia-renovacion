@@ -12,6 +12,7 @@ export const REPOSITORIO = /^https:\/\/[^\s"'<>]+$/.test(raiz.dataset.repositori
 
 const aqui = (relativa) => new URL(relativa, import.meta.url).href;
 export const RUTA_BELO = aqui("marca/belo-blanco.svg");
+export const RUTA_ICONO = aqui("marca/belo-icono.svg");
 // La página del video del pitch. Solo existe en el sitio en línea.
 export const RUTA_VIDEO = aqui("../pitch/");
 export const rutaFoto = (archivo) => aqui(`facturas/${archivo}`);

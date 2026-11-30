@@ -3,7 +3,7 @@
 // Los datos llegan por datos.js: del servidor o, en el sitio en línea, de respuestas guardadas.
 
 import { proponerAportes, revisarGasto, aprobadoresNecesarios, faltanPorAprobar, resumen, categoriaPermitida, MONEDA_DE_PAIS, MONEDA_DE_FACTURA } from "./reglas.js";
-import { datos, SIN_SERVIDOR, REPOSITORIO, RUTA_BELO, RUTA_VIDEO, rutaFoto } from "./datos.js";
+import { datos, SIN_SERVIDOR, REPOSITORIO, RUTA_BELO, RUTA_ICONO, RUTA_VIDEO, rutaFoto } from "./datos.js";
 
 const BASE = "USDT";
 const ETIQUETA = { USDT: "USD₮", USD: "USD", COLt: "COP", CHLt: "CLP", ARGt: "ARS", BRAt: "BRL", MEXt: "MXN", PERt: "PEN", BOLt: "BOB" };
@@ -120,12 +120,12 @@ const barra = (titulo, sub = "", atras = null) => `
   ${sub ? `<p class="subtitulo">${sub}</p>` : ""}`;
 const mensajesHtml = (lado) =>
   (estado.error[lado] ? `<div class="error" role="alert">${esc(estado.error[lado])}</div>` : "") + (estado.aviso[lado] ? `<div class="aviso" role="status">${esc(estado.aviso[lado])}</div>` : "");
-const cargandoHtml = (titulo, texto) => `<div class="cargando"><span class="pulso" aria-hidden="true"></span><h3>${titulo}</h3><p>${texto}</p></div>`;
+const cargandoHtml = (titulo, texto) => `<div class="cargando"><img class="icono-belo late" src="${RUTA_ICONO}" alt=""><h3>${titulo}</h3><p>${texto}</p></div>`;
 const fotoHtml = (src, clase = "") => `<div class="foto-marco ${clase}"><img class="foto" src="${src}" alt="Foto de la factura"></div>`;
 const leyendoHtml = (titulo, texto, imagen) => `
   ${barra(titulo)}
   ${fotoHtml(imagen, "escaner")}
-  <p class="leyendo-txt"><span class="pulso" aria-hidden="true"></span>${texto}</p>`;
+  <p class="leyendo-txt"><img class="icono-belo late" src="${RUTA_ICONO}" alt="">${texto}</p>`;
 const aparece = (i) => `aparece" style="--i:${i}`;
 const fuenteHtml = (x) => `<p class="fuente">${x.fuente === "ia" ? `Respuesta de la IA en ${numero(x.ms / 1000, 1)} s` : `Respuesta guardada (${SIN_SERVIDOR ? "versión en línea" : "modo sin internet"})`}</p>`;
 const precioHtml = (precio) => `precio público de Belo (${precio.fuente === "guardado" ? `copia guardada del ${fechaDia(precio.fecha)}` : `${precio.fuente}, ${fechaDia(precio.fecha)}`})`;
@@ -347,7 +347,7 @@ const izquierda = {
 // ---------- Teléfono derecho: quien compra y paga ----------
 
 const derecha = {
-  vacio: () => `<div class="vacio"><b>Todavía no hay alcancía</b><small>Cuando la creen en el otro teléfono, aquí aparece para quien compra y paga.</small></div>`,
+  vacio: () => `<div class="vacio"><img class="icono-belo" src="${RUTA_ICONO}" alt=""><b>Todavía no hay alcancía</b><small>Cuando la creen en el otro teléfono, aquí aparece para quien compra y paga.</small></div>`,
 
   alcancia: () => {
     const a = estado.alcancia;
