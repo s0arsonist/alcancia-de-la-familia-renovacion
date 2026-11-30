@@ -3,7 +3,7 @@
 // Los datos llegan por datos.js: del servidor o, en el sitio en línea, de respuestas guardadas.
 
 import { proponerAportes, revisarGasto, aprobadoresNecesarios, faltanPorAprobar, resumen, categoriaPermitida, MONEDA_DE_PAIS, MONEDA_DE_FACTURA } from "./reglas.js";
-import { datos, SIN_SERVIDOR, REPOSITORIO, RUTA_OJO, RUTA_VIDEO, rutaFoto } from "./datos.js";
+import { datos, SIN_SERVIDOR, REPOSITORIO, RUTA_OJO, RUTA_BELO, RUTA_VIDEO, rutaFoto } from "./datos.js";
 
 const BASE = "USDT";
 const ETIQUETA = { USDT: "USD₮", USD: "USD", COLt: "COP", CHLt: "CLP", ARGt: "ARS", BRAt: "BRL", MEXt: "MXN", PERt: "PEN", BOLt: "BOB" };
@@ -411,7 +411,7 @@ const derecha = {
 function cintaHtml() {
   const paso = pasoActual();
   return `
-    <div class="marca"><img src="${RUTA_OJO}" alt=""><div><b>Alcancía de la familia</b><small>Prototipo con datos simulados · no es la app oficial de Belo</small></div></div>
+    <div class="marca"><img class="logo-belo" src="${RUTA_BELO}" alt="Belo"><div><b>Alcancía de la familia</b><small>Prototipo para el reto de Belo · datos simulados · no es la app oficial</small></div></div>
     <ol class="pasos-guia" aria-label="Pasos">${PASOS.map((nombre, i) => `<li class="${i + 1 === paso ? "ahora" : i + 1 < paso ? "hecho" : ""}"><span>${i + 1}</span>${nombre}</li>`).join("")}</ol>
     <div class="mandos">
       <label class="interruptor"><input type="checkbox" data-sin-internet ${estado.sinInternet ? "checked" : ""} ${SIN_SERVIDOR ? "disabled" : ""}> Sin internet</label>
