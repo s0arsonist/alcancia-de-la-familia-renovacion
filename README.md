@@ -4,9 +4,11 @@ La plata de la familia llega con destino, y todos ven en qué se fue.
 
 Una familia que vive en varios países aparta plata para un propósito. Cada quien aporta desde su cuenta y en su moneda. Quien hace las compras pide con la foto de la factura, una persona aprueba, el pago sale al comercio y el gasto queda anotado para todos.
 
-Prototipo para el reto de Belo «Plata sin fronteras» del Hackathon 30X (27 al 29 de noviembre de 2026). No es la app oficial de Belo ni usa su marca. Las personas, los saldos, los pagos y las facturas son simulados.
+Prototipo para el reto de Belo «Plata sin fronteras» del Hackathon 30X (27 al 29 de noviembre de 2026). No es la app oficial de Belo: esta versión usa su logo y sus colores solo para mostrar cómo se vería dentro de la app. Las personas, los saldos, los pagos y las facturas son simulados.
 
-- **Demo en línea:** https://s0arsonist.github.io/alcancia-de-la-familia/
+- **Las dos versiones en línea:** https://s0arsonist.github.io/alcancia-de-la-familia-renovacion/
+  - **V1, la entregada al cierre (29/11):** [demo](https://s0arsonist.github.io/alcancia-de-la-familia-renovacion/v1/) y [repositorio](https://github.com/s0arsonist/alcancia-de-la-familia).
+  - **V2, renovada para el Demo Day (30/11):** [demo](https://s0arsonist.github.io/alcancia-de-la-familia-renovacion/v2/) y este repositorio, rama `demo-day`.
 - **Video del pitch (1 min 36 s):** https://s0arsonist.github.io/alcancia-de-la-familia/pitch/
 
 ## El problema
