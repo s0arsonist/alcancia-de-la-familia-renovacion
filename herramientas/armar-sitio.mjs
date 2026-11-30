@@ -60,6 +60,8 @@ const COPIAS = [
   ["publico/familia/familia.css", "familia/familia.css"],
   ["publico/familia/familia.js", "familia/familia.js"],
   ["publico/familia/datos.js", "familia/datos.js"],
+  ["publico/familia/letra/InterVariable.woff2", "familia/letra/InterVariable.woff2"],
+  ["publico/familia/letra/LICENSE.txt", "familia/letra/LICENSE.txt"],
   ["motor/familia.mjs", "familia/reglas.js"],
   ["motor/cambio.mjs", "familia/cambio.js"],
   ["datos/precios-belo.json", "familia/guardado/precios.json"],
@@ -75,6 +77,7 @@ const guardadas = await respuestas();
 await rm(DESTINO, { recursive: true, force: true });
 await mkdir(destino("familia/facturas"), { recursive: true });
 await mkdir(destino("familia/guardado"), { recursive: true });
+await mkdir(destino("familia/letra"), { recursive: true });
 await mkdir(destino("pitch"), { recursive: true });
 
 await writeFile(destino("index.html"), html);

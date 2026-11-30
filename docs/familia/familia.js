@@ -19,18 +19,13 @@ const VEREDICTO = {
   sin_saldo: ["rojo", "No alcanza el saldo"],
   ilegible: ["rojo", "No se pudo leer"],
 };
-const AHORA = {
-  1: ["Paso 1 · Crear", "En el teléfono izquierdo, toca «Armar la alcancía». La IA convierte el texto en una alcancía con meta, personas, gastos permitidos y regla de aprobación."],
-  2: ["Paso 2 · Aportar", "Cada quien aporta desde su país y en su moneda. Cambia de persona con las pestañas de arriba del teléfono izquierdo."],
-  3: ["Paso 3 · Pedir", "En el teléfono derecho, toca «Pedir plata para un gasto» y elige una foto. La IA lee la factura."],
-  4: ["Paso 4 · Aprobar", "La solicitud aparece en el teléfono izquierdo. Una persona la aprueba o la rechaza."],
-  5: ["Paso 5 · Registro", "Toca «Ver el registro» en cualquiera de los dos teléfonos: todos ven lo mismo. También puedes pedir otro gasto."],
-};
+const COLORES_CATEGORIA = ["#590DE5", "#00D69A", "#F2A33A", "#3B82F6"];
+const ALTO_MESA = 784;
+const ANCHO_MESA = 1252;
 
 const TRAZOS = {
   atras: '<path d="M15 5l-7 7 7 7"/>',
-  caja: '<path d="M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 9l2.500-4h13L21 9M10 13h4"/>',
-  crecer: '<path d="M4 16l5-5 4 4 7-8M15 7h5v5"/>',
+  camara: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
 };
 const ico = (nombre, tam = 22) =>
   `<svg width="${tam}" height="${tam}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRAZOS[nombre]}</svg>`;
@@ -91,6 +86,7 @@ const cambiar = (de, a, monto) => datos.convertir(de, a, monto);
 
 function pasoActual() {
   if (!estado.alcancia) return 1;
+  if (estado.ocupado.der?.[2] || estado.der === "pedir" || estado.der === "lectura") return 3;
   if (gastos().some((g) => g.estado === "espera")) return 4;
   if (gastos().length) return 5;
   return cuentas().aportado > 0 ? 3 : 2;
@@ -125,27 +121,39 @@ const barra = (titulo, sub = "", atras = null) => `
 const mensajesHtml = (lado) =>
   (estado.error[lado] ? `<div class="error" role="alert">${esc(estado.error[lado])}</div>` : "") + (estado.aviso[lado] ? `<div class="aviso" role="status">${esc(estado.aviso[lado])}</div>` : "");
 const cargandoHtml = (titulo, texto) => `<div class="cargando"><img src="${RUTA_OJO}" alt=""><h3>${titulo}</h3><p>${texto}</p></div>`;
+const fotoHtml = (src, clase = "") => `<div class="foto-marco ${clase}"><img class="foto" src="${src}" alt="Foto de la factura"></div>`;
+const leyendoHtml = (titulo, texto, imagen) => `
+  ${barra(titulo)}
+  ${fotoHtml(imagen, "escaner")}
+  <p class="leyendo-txt"><img src="${RUTA_OJO}" alt="">${texto}</p>`;
+const aparece = (i) => `aparece" style="--i:${i}`;
 const fuenteHtml = (x) => `<p class="fuente">${x.fuente === "ia" ? `Respuesta de la IA en ${numero(x.ms / 1000, 1)} s` : `Respuesta guardada (${SIN_SERVIDOR ? "versión en línea" : "modo sin internet"})`}</p>`;
 const precioHtml = (precio) => `precio público de Belo (${precio.fuente === "guardado" ? `copia guardada del ${fechaDia(precio.fecha)}` : `${precio.fuente}, ${fechaDia(precio.fecha)}`})`;
 
-function veredictoHtml(lectura, r) {
+function veredictoHtml(lectura, r, animar = false) {
   const [color, titulo] = r.veredicto !== "ilegible" && lectura.coincide === "no" ? ["rojo", "No cabe en lo acordado"] : VEREDICTO[r.veredicto];
-  return `<div class="resultado ${color}"><span class="semaforo"><i></i>Ojo leyó la foto</span><h3>${titulo}</h3><p>${esc(lectura.motivo)}${r.falta ? ` Faltan ${plata(r.falta, BASE)}.` : ""}</p></div>`;
+  return `<div class="resultado ${color} ${animar ? aparece(0) : ""}"><span class="semaforo"><i></i>Ojo leyó la foto</span><h3>${titulo}</h3><p>${esc(lectura.motivo)}${r.falta ? ` Faltan ${plata(r.falta, BASE)}.` : ""}</p></div>`;
 }
 
-const renglonesHtml = (l) =>
-  l.items.length ? `<div class="renglones">${l.items.map((i) => `<div><span>${i.cantidad !== 1 ? `${numero(i.cantidad, 0)} × ` : ""}${esc(i.descripcion)}</span><b>${numero(i.valor, 0)}</b></div>`).join("")}</div>` : "";
+const renglonesHtml = (l, animar = false) =>
+  l.items.length ? `<div class="renglones">${l.items.map((i, n) => `<div class="${animar ? aparece(n + 2) : ""}"><span>${i.cantidad !== 1 ? `${numero(i.cantidad, 0)} × ` : ""}${esc(i.descripcion)}</span><b>${numero(i.valor, 0)}</b></div>`).join("")}</div>` : "";
 
-const chequeosHtml = (r) =>
-  `<div class="chequeos">${r.chequeos.map((c) => `<div class="chequeo ch-${c.estado}"><i>${{ ok: "✓", aviso: "!", falla: "✕" }[c.estado]}</i><span>${esc(c.texto)}</span></div>`).join("")}</div>`;
+const chequeosHtml = (r, desde = null) =>
+  `<div class="chequeos">${r.chequeos.map((c, n) => `<div class="chequeo ch-${c.estado} ${desde === null ? "" : aparece(desde + n)}"><i>${{ ok: "✓", aviso: "!", falla: "✕" }[c.estado]}</i><span>${esc(c.texto)}</span></div>`).join("")}</div>`;
+
+const montoGrandeHtml = (costo, total, moneda, clase = "") => `
+  <div class="monto-grande ${clase}">
+    <strong>${costo ? plata(costo, BASE) : "Sin calcular"}</strong>
+    <span>sale de la alcancía · factura por ${plata(total, moneda)}</span>
+  </div>`;
 
 const saldoHtml = (a, c) => `
-  <section class="tarjeta">
-    <div class="fila-entre"><span class="suave">En la alcancía</span><span class="moneda">Meta ${plata(a.meta, BASE)}</span></div>
+  <section class="saldo">
+    <span class="saldo-rotulo">En la alcancía</span>
     <strong class="saldo-n">${numero(c.saldo, 2)} <small>USD₮</small></strong>
-    <div class="progreso"><i style="width:${c.avance * 100}%"></i></div>
-    <small class="suave">Han juntado ${plata(c.aportado, BASE)}${c.gastado ? ` y han pagado ${plata(c.gastado, BASE)}` : ""}${a.plazo ? ` · ${esc(a.plazo)}` : ""}</small>
-    <div><span class="rinde">${ico("crecer", 14)} Rinde mientras espera · variable, no garantizado</span></div>
+    <div class="progreso"><i style="width:${Math.min(c.avance, 1) * 100}%"></i></div>
+    <p class="saldo-pie">Han juntado <b>${plata(c.aportado, BASE)}</b> de ${plata(a.meta, BASE)}${a.plazo ? `, ${esc(a.plazo)}` : ""}.${c.gastado ? ` Ya pagaron ${plata(c.gastado, BASE)}.` : ""}</p>
+    <p class="rinde">Rinde mientras espera. El rendimiento es variable y no está garantizado.</p>
   </section>`;
 
 function socioHtml(m, propuesta, yo) {
@@ -155,10 +163,10 @@ function socioHtml(m, propuesta, yo) {
   const mio = m.id === yo.id;
   const monto = redondear(aporte.aporte, m.moneda);
   return `
-    <div class="socio">
-      <div class="socio-cabeza"><span class="bandera">${BANDERA[m.pais] || "👤"}</span><div><b>${esc(m.nombre)}${mio ? " (tú)" : ""}</b><small>${esc(m.pais)}</small></div>${hechos.length ? `<span class="etiqueta llego">Aportó ${plata(llego, BASE)}</span>` : `<span class="etiqueta">Pendiente</span>`}</div>
+    <div class="socio ${mio ? "mio" : ""}">
+      <div class="socio-cabeza"><span class="bandera">${BANDERA[m.pais] || "👤"}</span><b>${esc(m.nombre)}${mio ? " (tú)" : ""}</b>${hechos.length ? `<span class="hecho">Aportó ${plata(llego, BASE)}</span>` : `<span class="falta">Pendiente</span>`}</div>
+      <div class="propone"><strong>${plata(monto, m.moneda)}</strong><span>el ${pct(propuesta.proporcion)} de su ingreso${m.moneda === "USD" ? "" : ` · llegan ${plata(aporte.llega, BASE)}`}</span></div>
       ${mio ? `<label class="ingreso">Gano al mes <input inputmode="decimal" data-ingreso="${m.id}" value="${numero(m.ingreso, 0)}" aria-label="Ingreso mensual"> ${ETIQUETA[m.moneda]}</label>` : ""}
-      <div class="propone">Pone el ${pct(propuesta.proporcion)} de su ingreso: <b>${plata(monto, m.moneda)}</b>${m.moneda === "USD" ? "" : ` → llegan ${plata(aporte.llega, BASE)}`}</div>
       <div class="precio">${m.diferenciaPct ? `1 USD₮ = ${plata(1 / m.aBase, m.moneda)} · ${precioHtml(m.precio)} · diferencia entre compra y venta: ${numero(m.diferenciaPct, 2)} %` : `1 ${ETIQUETA[m.moneda]} = 1 USD₮ · ${precioHtml(m.precio)} · sin diferencia de cambio`}</div>
       ${mio ? `<button class="boton" data-a="aportar" data-id="${m.id}">${hechos.length ? "Aportar otra vez" : "Aportar"} ${plata(monto, m.moneda)}</button>` : ""}
     </div>`;
@@ -171,22 +179,23 @@ function aportesHtml(yo) {
   const quienes = a.miembros.filter(aporta);
   const metaDelMes = a.meta / estado.meses;
   return `
-    <div class="meses">¿En cuántos meses la juntan? ${MESES.map((n) => `<button class="chip ${n === estado.meses ? "activo" : ""}" data-a="meses" data-n="${n}">${n}</button>`).join("")}<span>Este mes: ${plata(metaDelMes, BASE)}</span></div>
+    <div class="meses"><span>¿En cuántos meses?</span><div class="segmento">${MESES.map((n) => `<button class="chip ${n === estado.meses ? "activo" : ""}" data-a="meses" data-n="${n}">${n}</button>`).join("")}</div><span>Este mes: <b>${plata(metaDelMes, BASE)}</b></span></div>
     ${quienes.map((m) => socioHtml(m, p, yo)).join("")}
-    ${quienes.length > 1 ? `<p class="compara"><b>Aporte justo.</b> La app propone el mismo ${pct(p.proporcion)} del ingreso para cada uno. Con partes iguales (${plata(metaDelMes / quienes.length, BASE)}), ${quienes.map((m) => `a ${esc(m.nombre)} le pesaría el ${pct(p.aportes.find((x) => x.id === m.id).proporcionSiIguales)}`).join(" y ")}.</p>` : ""}
+    ${quienes.length > 1 ? `<p class="compara">Cada uno pone el mismo ${pct(p.proporcion)} de lo que gana. Con partes iguales (${plata(metaDelMes / quienes.length, BASE)}), ${quienes.map((m) => `a ${esc(m.nombre)} le pesaría el ${pct(p.aportes.find((x) => x.id === m.id).proporcionSiIguales)}`).join(" y ")}.</p>` : ""}
     ${p.alcanza ? "" : `<div class="aviso ambar-borde">La meta de este mes es más de lo que ganan entre todos. Repártanla en más meses.</div>`}`;
 }
 
 const pendienteHtml = (g) => `
-  <section class="tarjeta con-insignia pendiente">
-    <span class="insignia">Por aprobar</span>
-    <div><b>${esc(miembro(g.pide).nombre)} pide ${g.costo ? plata(g.costo, BASE) : plata(g.total, g.moneda || g.lectura.moneda)}</b><small>${esc(g.lectura.comercio || "Factura")} · ${plata(g.total, g.moneda || g.lectura.moneda)}</small></div>
+  <section class="pendiente">
+    <img src="${g.imagen}" alt="">
+    <div><span class="pendiente-rotulo">Por aprobar</span><b>${esc(miembro(g.pide).nombre)} pide ${g.costo ? plata(g.costo, BASE) : plata(g.total, g.moneda || g.lectura.moneda)}</b><small>${esc(g.lectura.comercio || "Factura")} · ${plata(g.total, g.moneda || g.lectura.moneda)}</small></div>
     <button class="boton" data-a="abrir" data-id="${g.id}" data-lado="izq">Revisar la solicitud</button>
   </section>`;
 
 function regHtml(m, lado) {
   if (m.tipo === "aporte") {
-    return `<div class="reg"><span class="icono-reg">↓</span><div><b>${esc(miembro(m.quien).nombre)} aportó ${plata(m.monto, m.moneda)}</b><small>${fechaHora(m.fecha)} · llegaron ${plata(m.llega, BASE)}${m.diferenciaPct ? ` · diferencia de cambio ${numero(m.diferenciaPct, 2)} %` : ""}</small></div></div>`;
+    const quien = miembro(m.quien);
+    return `<div class="reg"><span class="icono-reg">${BANDERA[quien.pais] || "👤"}</span><div><b>${esc(quien.nombre)} aportó ${plata(m.monto, m.moneda)}</b><small>${fechaHora(m.fecha)} · llegaron ${plata(m.llega, BASE)}${m.diferenciaPct ? ` · diferencia de cambio ${numero(m.diferenciaPct, 2)} %` : ""}</small></div></div>`;
   }
   const estadoHtml = {
     aprobado: () => `<span class="etiqueta llego">Aprobado por ${nombres(m.aprobaciones)}</span>`,
@@ -202,16 +211,19 @@ function registroHtml(lado) {
   const c = cuentas();
   const categorias = Object.entries(c.porCategoria);
   const lista = [...estado.movimientos].reverse();
+  const base = Math.max(c.aportado, c.gastado, 1);
   return `
     ${barra("Registro", "Lo mismo que ven todos en la familia.", { lado, vista: "alcancia" })}
-    <section class="tarjeta">
-      <div class="tres"><div><small>Juntaron</small><b>${numero(c.aportado, 2)}</b></div><div><small>Pagaron</small><b>${numero(c.gastado, 2)}</b></div><div><small>Queda</small><b>${numero(c.saldo, 2)}</b></div></div>
-      <div class="progreso"><i style="width:${c.avance * 100}%"></i></div>
-      <small class="suave">Montos en USD₮. Van en el ${pct(c.avance)} de la meta de ${plata(a.meta, BASE)}.</small>
+    <section class="saldo">
+      <span class="saldo-rotulo">Queda en la alcancía</span>
+      <strong class="registro-n">${numero(c.saldo, 2)} <small>USD₮</small></strong>
+      <p class="saldo-pie">Juntaron <b>${numero(c.aportado, 2)}</b> y pagaron <b>${numero(c.gastado, 2)}</b>. Van en el ${pct(c.avance)} de la meta de ${plata(a.meta, BASE)}.</p>
+      ${categorias.length ? `
+        <div class="reparto-barra" role="img" aria-label="En qué se ha ido">${categorias.map(([, valor], i) => `<i style="width:${(valor / base) * 100}%;background:${COLORES_CATEGORIA[i % COLORES_CATEGORIA.length]}"></i>`).join("")}</div>
+        <div class="reparto-lista">${categorias.map(([nombre, valor], i) => `<div><i style="background:${COLORES_CATEGORIA[i % COLORES_CATEGORIA.length]}"></i><span>${esc(nombre)}</span><b>${plata(valor, BASE)}</b></div>`).join("")}<div><i class="queda"></i><span>queda</span><b>${plata(c.saldo, BASE)}</b></div></div>` : ""}
     </section>
-    ${categorias.length ? `<h2>En qué se ha ido</h2><section class="tarjeta">${categorias.map(([nombre, valor]) => `<div class="barra-cat"><div class="fila-entre"><span>${esc(nombre)}</span><b>${plata(valor, BASE)}</b></div><div class="progreso"><i style="width:${(valor / c.gastado) * 100}%"></i></div></div>`).join("")}</section>` : ""}
     <h2>Movimientos</h2>
-    ${lista.length ? lista.map((m) => regHtml(m, lado)).join("") : `<p class="ayuda-txt">Todavía no hay movimientos.</p>`}`;
+    ${lista.length ? `<div class="movimientos">${lista.map((m) => regHtml(m, lado)).join("")}</div>` : `<p class="ayuda-txt">Todavía no hay movimientos.</p>`}`;
 }
 
 function decisionHtml(g, yo, r) {
@@ -246,13 +258,12 @@ function solicitudHtml(lado) {
   const moneda = g.moneda || g.lectura.moneda;
   return `
     ${barra(`Solicitud de ${esc(miembro(g.pide).nombre)}`, "", { lado, vista: "alcancia" })}
-    <img class="foto" src="${g.imagen}" alt="Foto de la factura">
+    ${fotoHtml(g.imagen)}
     ${veredictoHtml(g.lectura, r)}
+    ${montoGrandeHtml(g.costo, g.total, moneda)}
     <div class="lista-datos">
       <div><small>Cobra</small><b>${esc(g.lectura.comercio)}</b></div>
       ${g.lectura.identificacion ? `<div><small>Identificación</small><b>${esc(g.lectura.identificacion)}</b></div>` : ""}
-      <div><small>Total de la factura</small><b>${plata(g.total, moneda)}</b></div>
-      <div><small>Sale de la alcancía</small><b>${g.costo ? plata(g.costo, BASE) : "Sin calcular"}</b></div>
       ${g.estado === "espera" && g.costo ? `<div><small>Queda después</small><b>${plata(c.saldo - g.costo, BASE)}</b></div>` : ""}
     </div>
     ${g.tasa ? `<p class="compara">1 USD₮ = ${plata(g.tasa, g.moneda)} · ${precioHtml(g.precio)}.</p>` : ""}
@@ -269,13 +280,13 @@ const izquierda = {
   crear: () => {
     const ejemplo = estado.ejemplos?.crear;
     return `
-      ${barra("Alcancía de la familia", "Cuenta con tus palabras para qué es, quiénes aportan y quién compra. Ojo la arma por ti.")}
+      ${barra("Alcancía de la familia", "Cuenta con tus palabras para qué es la plata. Ojo arma la alcancía.")}
       ${mensajesHtml("izq")}
-      ${ejemplo ? `<div class="chips"><button class="chip ${estado.ejemploCrear ? "activo" : ""}" data-a="ejemplo-crear">${esc(ejemplo.etiqueta)}</button></div>` : ""}
-      <label class="campo"><span>¿Para qué es?</span><textarea data-texto placeholder="Por ejemplo: con mi hermano queremos juntar para…">${esc(estado.texto)}</textarea></label>
+      <div class="campo-cabeza"><span>¿Para qué es?</span>${ejemplo ? `<button class="ejemplo-btn ${estado.ejemploCrear ? "activo" : ""}" data-a="ejemplo-crear">${estado.ejemploCrear ? "Ejemplo" : "Usar el ejemplo"}: ${esc(ejemplo.etiqueta)}</button>` : ""}</div>
+      <label class="campo"><textarea data-texto aria-label="¿Para qué es?" placeholder="Por ejemplo: con mi hermano queremos juntar para…">${esc(estado.texto)}</textarea></label>
       ${SIN_SERVIDOR ? `<p class="ayuda-txt">En línea, la IA responde a este ejemplo. Para escribir el tuyo, corre el proyecto en tu computador.</p>` : ""}
       <button class="boton" data-a="armar" ${estado.texto.trim() ? "" : "disabled"}>Armar la alcancía</button>
-      <div class="aviso" style="margin-top:14px"><b>Cada quien conserva su cuenta.</b> En la alcancía solo queda la parte que cada uno aparta, y cada gasto lleva su factura.</div>`;
+      <p class="nota-pie">Cada quien conserva su cuenta. En la alcancía solo queda la parte que cada uno aparta, y cada gasto lleva su factura.</p>`;
   },
 
   propuesta: () => {
@@ -293,16 +304,19 @@ const izquierda = {
     return `
       ${barra("Tu alcancía", "", atras)}
       ${mensajesHtml("izq")}
-      <div class="tarjeta cajita-cabeza"><span class="cajita-icono">${ico("caja", 26)}</span><div><b>${esc(p.nombre)}</b><small>${esc(p.para_que)}</small></div></div>
+      <section class="saldo propuesta">
+        <span class="saldo-rotulo">${esc(p.nombre)}</span>
+        <strong class="meta-n">${p.meta_monto > 0 ? `${numero(p.meta_monto, 0)} <small>${esc(p.meta_moneda)}</small>` : "Sin meta"}</strong>
+        <p class="saldo-pie">${esc(p.para_que)}</p>
+        ${p.plazo ? `<p class="saldo-pie">Plazo: <b>${esc(p.plazo)}</b></p>` : ""}
+      </section>
       <div class="lista-datos">
-        <div><small>Meta</small><b>${p.meta_monto > 0 ? `${p.meta_moneda} ${numero(p.meta_monto, 0)}${p.plazo ? ` · ${esc(p.plazo)}` : ""}` : "Sin definir"}</b></div>
         <div><small>Se guarda en</small><b>USD₮, dólares digitales</b></div>
-        ${p.tope_segunda_aprobacion > 0 ? `<div><small>Dos aprobaciones</small><b>desde ${p.meta_moneda} ${numero(p.tope_segunda_aprobacion, 0)}</b></div>` : ""}
+        ${p.tope_segunda_aprobacion > 0 ? `<div><small>Aprueban dos</small><b>desde ${p.meta_moneda} ${numero(p.tope_segunda_aprobacion, 0)}</b></div>` : ""}
+        <div class="apilado"><small>Se puede gastar en</small><b>${p.categorias.map(esc).join(" y ")}</b></div>
       </div>
       <h2>Quiénes</h2>
-      ${p.miembros.map((m, i) => `<div class="aporte"><span class="bandera">${BANDERA[m.pais] || "👤"}</span><div><b>${esc(m.nombre)}</b><small>${m.pais ? `${esc(m.pais)} · ` : ""}${ROL[m.rol]}</small></div>${i === 0 ? `<span class="etiqueta llego">Administra</span>` : ""}</div>`).join("")}
-      <h2>En qué se puede gastar</h2>
-      <div class="chips">${p.categorias.map((c) => `<span class="chip activo">${esc(c)}</span>`).join("")}</div>
+      <div class="filas">${p.miembros.map((m, i) => `<div class="aporte"><span class="bandera">${BANDERA[m.pais] || "👤"}</span><div><b>${esc(m.nombre)}</b><small>${m.pais ? `${esc(m.pais)} · ` : ""}${ROL[m.rol].toLowerCase()}</small></div>${i === 0 ? `<span class="hecho">Administra</span>` : ""}</div>`).join("")}</div>
       ${preguntas.length ? `<div class="aviso ambar-borde"><b>${faltan.length ? "Para armarla, falta saber" : "Para afinarla, falta saber"}</b><ul>${preguntas.map((q) => `<li>${esc(q)}</li>`).join("")}</ul></div>` : ""}
       ${faltan.length ? "" : `<button class="boton" data-a="crear">Crear la alcancía</button>`}
       <button class="enlace" data-a="ir" data-lado="izq" data-vista="crear">Cambiar lo que escribí</button>
@@ -333,7 +347,7 @@ const izquierda = {
 // ---------- Teléfono derecho: quien compra y paga ----------
 
 const derecha = {
-  vacio: () => `<div class="vacio"><span style="font-size:40px">🐷</span><b>Todavía no hay alcancía</b><small>Cuando la creen en el otro teléfono, aquí aparece para quien compra y paga.</small></div>`,
+  vacio: () => `<div class="vacio"><img src="${RUTA_OJO}" alt=""><b>Todavía no hay alcancía</b><small>Cuando la creen en el otro teléfono, aquí aparece para quien compra y paga.</small></div>`,
 
   alcancia: () => {
     const a = estado.alcancia;
@@ -343,26 +357,26 @@ const derecha = {
     return `
       ${barra(esc(a.nombre), "Compras y pagas lo acordado. No pones plata ni escribes montos.")}
       ${mensajesHtml("der")}
-      <section class="tarjeta">
-        <span class="suave">Hay en la alcancía</span>
+      <section class="saldo">
+        <span class="saldo-rotulo">Hay en la alcancía</span>
         <strong class="saldo-n">${numero(c.saldo, 2)} <small>USD₮</small></strong>
-        ${estado.tasaCompra && c.saldo > 0 ? `<small class="suave">Hoy son cerca de ${plata(c.saldo * estado.tasaCompra.tasa, yo.moneda)}.</small>` : ""}
-        <div class="chips" style="margin:10px 0 0">${a.categorias.map((x) => `<span class="chip activo">${esc(x)}</span>`).join("")}</div>
+        ${estado.tasaCompra && c.saldo > 0 ? `<p class="saldo-pie">Hoy son cerca de <b>${plata(c.saldo * estado.tasaCompra.tasa, yo.moneda)}</b>.</p>` : ""}
+        <p class="saldo-pie">Para ${a.categorias.map(esc).join(" y ")}.</p>
       </section>
       <button class="boton" data-a="ir" data-lado="der" data-vista="pedir" ${c.saldo > 0 ? "" : "disabled"}>Pedir plata para un gasto</button>
       ${c.saldo > 0 ? "" : `<p class="ayuda-txt" style="margin-top:10px">Todavía no hay aportes. Cuando lleguen, puedes pedir.</p>`}
-      ${mias.length ? `<h2>Tus solicitudes</h2>${mias.map((g) => regHtml(g, "der")).join("")}` : ""}
+      ${mias.length ? `<h2>Tus solicitudes</h2><div class="movimientos">${mias.map((g) => regHtml(g, "der")).join("")}</div>` : ""}
       <button class="boton secundario" data-a="ir" data-lado="der" data-vista="registro">Ver el registro</button>`;
   },
 
   pedir: () => `
     ${barra("Toma la foto de la factura", "No escribes montos: Ojo los lee del papel.", { lado: "der", vista: "alcancia" })}
     ${mensajesHtml("der")}
-    <p class="rotulo-seccion">Fotos de ejemplo</p>
-    <div class="miniaturas">${estado.ejemplos.facturas.map((f) => `<button class="miniatura" data-a="foto-ejemplo" data-id="${f.id}"><img src="${rutaFoto(f.archivo)}" alt=""><b>${esc(f.etiqueta)}</b><small>${esc(f.detalle)}</small></button>`).join("")}</div>
     ${SIN_SERVIDOR
-      ? `<div class="subir apagada">📷 Subir una foto propia<small>Funciona en la versión local: allí la IA lee la foto que tomes. Aquí puedes probar con las cuatro de ejemplo.</small></div>`
-      : `<label class="subir">📷 Subir una foto propia<input type="file" accept="image/png,image/jpeg,image/webp" data-subir></label>`}`,
+      ? `<div class="subir apagada">${ico("camara", 20)}<span>Tomar la foto<small>En la versión local la IA lee la foto que tomes. Aquí, prueba con las de ejemplo.</small></span></div>`
+      : `<label class="subir">${ico("camara", 20)}<span>Tomar o subir una foto</span><input type="file" accept="image/png,image/jpeg,image/webp" data-subir></label>`}
+    <p class="rotulo-seccion">O usa una de ejemplo</p>
+    <div class="miniaturas">${estado.ejemplos.facturas.map((f) => `<button class="miniatura" data-a="foto-ejemplo" data-id="${f.id}"><img src="${rutaFoto(f.archivo)}" alt=""><b>${esc(f.etiqueta)}</b><small>${esc(f.detalle)}</small></button>`).join("")}</div>`,
 
   lectura: () => {
     const x = estado.lectura;
@@ -370,19 +384,19 @@ const derecha = {
     const r = revisar(x, gastos());
     const aprobadores = aprobadoresNecesarios({ alcancia: estado.alcancia, requiereSegunda: r.requiereSegunda, pide: compradora().id });
     const sirve = l.es_factura && l.total > 0;
+    const animar = !x.visto;
+    x.visto = true;
+    const tras = l.items.length + 2;
     return `
       ${barra("Esto leyó Ojo", "", { lado: "der", vista: "pedir" })}
-      <img class="foto" src="${x.imagen}" alt="Foto de la factura">
-      ${veredictoHtml(l, r)}
+      ${fotoHtml(x.imagen, animar ? "escaner una-vez" : "")}
+      ${veredictoHtml(l, r, animar)}
       ${sirve
-        ? `<div class="lista-datos">
-            <div><small>Cobra</small><b>${esc(l.comercio)}</b></div>
-            <div><small>Total</small><b>${plata(l.total, x.moneda || l.moneda)}</b></div>
-            ${x.costo ? `<div><small>Sale de la alcancía</small><b>${plata(x.costo, BASE)}</b></div>` : ""}
-          </div>
-          ${renglonesHtml(l)}
-          ${chequeosHtml(r)}
-          <button class="boton" data-a="enviar">Pedir aprobación a ${nombres(aprobadores)}</button>`
+        ? `${montoGrandeHtml(x.costo, l.total, x.moneda || l.moneda, animar ? aparece(1) : "")}
+          ${renglonesHtml(l, animar)}
+          <div class="lista-datos ${animar ? aparece(tras) : ""}"><div><small>Cobra</small><b>${esc(l.comercio)}</b></div>${l.llave_pago ? `<div><small>Llave de pago</small><b>${esc(l.llave_pago)}</b></div>` : ""}</div>
+          ${chequeosHtml(r, animar ? tras + 1 : null)}
+          <button class="boton ${animar ? aparece(tras + 1 + r.chequeos.length) : ""}" data-a="enviar">Pedir aprobación a ${nombres(aprobadores)}</button>`
         : ""}
       <button class="enlace" data-a="ir" data-lado="der" data-vista="pedir">Tomar otra foto</button>
       ${fuenteHtml(x)}`;
@@ -397,52 +411,74 @@ const derecha = {
 function cintaHtml() {
   const paso = pasoActual();
   return `
-    <div class="marca"><img src="${RUTA_OJO}" alt=""><div><b>Alcancía de la familia</b><small>Prototipo con datos simulados. No es la app oficial de Belo.</small></div></div>
+    <div class="marca"><img src="${RUTA_OJO}" alt=""><div><b>Alcancía de la familia</b><small>Prototipo con datos simulados · no es la app oficial de Belo</small></div></div>
     <ol class="pasos-guia" aria-label="Pasos">${PASOS.map((nombre, i) => `<li class="${i + 1 === paso ? "ahora" : i + 1 < paso ? "hecho" : ""}"><span>${i + 1}</span>${nombre}</li>`).join("")}</ol>
     <div class="mandos">
-      <label class="interruptor"><input type="checkbox" data-sin-internet ${estado.sinInternet ? "checked" : ""} ${SIN_SERVIDOR ? "disabled" : ""}> Modo sin internet</label>
+      <label class="interruptor"><input type="checkbox" data-sin-internet ${estado.sinInternet ? "checked" : ""} ${SIN_SERVIDOR ? "disabled" : ""}> Sin internet</label>
       <button class="boton-chico" data-a="reiniciar">Reiniciar</button>
     </div>
     ${SIN_SERVIDOR ? `<p class="en-linea"><b>Versión en línea.</b> Aquí la IA responde con respuestas guardadas. Para verla leer en vivo, corre el proyecto en tu computador: ${REPOSITORIO ? `<a href="${esc(REPOSITORIO)}#readme" target="_blank" rel="noopener">el README</a>` : "el README"} dice cómo. <a href="${RUTA_VIDEO}">Ver el video del pitch</a>.</p>` : ""}`;
 }
 
+const personaHtml = (m, detalle, extra = "") =>
+  `<span class="bandera">${BANDERA[m.pais] || "👤"}</span><span><b>${esc(m.nombre)}${extra}</b><small>${esc(m.pais)} · ${detalle}</small></span>`;
+
 function quienesHtml() {
   const a = estado.alcancia;
-  if (!a) return { izq: `<span class="pestana activa">Quien crea la alcancía</span>`, der: `<span class="pestana">Quien compra y paga</span>` };
+  if (!a) return { izq: `<span class="pestana activa"><span><b>Quien organiza</b><small>Cuenta para qué es la plata</small></span></span>`, der: `<span class="pestana"><span><b>Quien compra</b><small>Recibe la alcancía</small></span></span>` };
   const conPendiente = (m) => gastos().some((g) => g.estado === "espera" && faltanPorAprobar(g).includes(m.id));
   const izq = a.miembros
     .filter(aporta)
-    .map((m) => `<button class="pestana ${m.id === estado.verComo ? "activa" : ""}" data-a="ver" data-id="${m.id}">${BANDERA[m.pais] || "👤"} ${esc(m.nombre)}${m.id === a.duenia ? " · administra" : " · aporta"}${conPendiente(m) ? "<i></i>" : ""}</button>`)
+    .map((m) => `<button class="pestana ${m.id === estado.verComo ? "activa" : ""}" data-a="ver" data-id="${m.id}">${personaHtml(m, m.id === a.duenia ? "administra" : "aporta", conPendiente(m) ? "<i></i>" : "")}</button>`)
     .join("");
   const c = compradora();
-  return { izq, der: `<span class="pestana activa">${BANDERA[c.pais] || "👤"} ${esc(c.nombre)} · compra y paga</span>` };
+  return { izq, der: `<span class="pestana activa">${personaHtml(c, "compra y paga")}</span>` };
 }
 
-function guiaHtml() {
+function narracion() {
   const a = estado.alcancia;
-  const [titulo, texto] = AHORA[pasoActual()];
-  return `
-    <p class="lema">La plata de la familia llega <b>con destino</b>, y todos ven <b>en qué se fue</b>.</p>
-    <span class="rotulo">Prototipo para el reto «Plata sin fronteras» de Belo. No es la app oficial. Personas, negocios y facturas inventados; pagos simulados.</span>
-    <div class="ahora-caja"><b>${titulo}</b>${texto}</div>
-    <h3>Quién hace qué</h3>
-    <div class="reparto">
-      <div><b>La IA</b><span>Arma la alcancía con tus palabras y lee la foto de la factura.</span></div>
-      <div><b>La app</b><span>Aplica las reglas: propósito, saldo, tope y sumas. Calcula el costo con el precio público de Belo.</span></div>
-      <div><b>La persona</b><span>Aprueba o rechaza. La IA nunca mueve plata.</span></div>
-    </div>
-    ${a ? `<h3>Vista interna · cumplimiento</h3><div class="dato"><small>Actividad esperada</small>${esc(a.actividad)}</div>` : ""}
-    <p class="nota">Hoy la alcancía de la billetera es de una sola persona. Aquí cada quien conserva su cuenta y comparte solo una parte, con un propósito.${SIN_SERVIDOR ? "" : ` <a href="/">Ver la demo anterior</a>`}</p>`;
+  if (estado.ocupado.der?.[2]) return `<b>Ojo</b> lee la foto: el comercio, cada renglón, el total y la llave de pago.`;
+  if (!a) {
+    if (estado.ocupado.izq) return `<b>Ojo</b> lee lo que escribió y arma la alcancía.`;
+    if (estado.izq === "propuesta") return `<b>Ojo</b> propone la alcancía: meta, quién aporta, quién compra y desde qué monto aprueban dos.`;
+    return `La plata de la familia llega <b>con destino</b>, y todos ven <b>en qué se fue</b>.`;
+  }
+  const quienCompra = esc(compradora().nombre);
+  const enEspera = gastos().find((g) => g.estado === "espera");
+  if (estado.der === "lectura") return `La app revisa las reglas y ${quienCompra} pide la aprobación. <b>Nadie escribió un monto.</b>`;
+  if (estado.der === "pedir") return `${quienCompra} toma la foto de la factura. <b>No escribe montos:</b> Ojo los lee.`;
+  if (enEspera) {
+    return enEspera.aprobadores.length > 1
+      ? enEspera.aprobaciones.length
+        ? `Ya aprobó ${nombres(enEspera.aprobaciones)}. Pasa el tope, así que <b>falta ${nombres(faltanPorAprobar(enEspera))}</b>.`
+        : `Pasa el tope: tienen que aprobar <b>${nombres(enEspera.aprobadores)}</b>.`
+      : `<b>${nombres(faltanPorAprobar(enEspera))}</b> ve la factura y decide. La plata solo sale si una persona aprueba.`;
+  }
+  if (estado.izq === "registro" || estado.der === "registro") return `Todos ven lo mismo: cuánto juntaron, cuánto pagaron y <b>en qué se fue</b>.`;
+  const ultimo = gastos().at(-1);
+  if (ultimo?.estado === "aprobado") return `Pagado ${ultimo.salida === "comercio" ? `directo a <b>${esc((ultimo.lectura.comercio || "el comercio").replace(/\.+$/, ""))}</b>` : `a la cuenta de <b>${quienCompra}</b>`}. Queda anotado para toda la familia.`;
+  if (ultimo?.estado === "rechazado") return `Rechazado: no salió plata de la alcancía.`;
+  if (cuentas().aportado > 0) return `${quienCompra} toma la foto de la factura. <b>No escribe montos:</b> Ojo los lee.`;
+  return `${nombres(a.miembros.filter(aporta).map((m) => m.id))} aportan desde su país, en su moneda, <b>al precio de hoy</b>.`;
+}
+
+function ajustarEscala() {
+  const raiz = document.documentElement;
+  if (innerWidth < 900) return raiz.style.setProperty("--escala", 1);
+  const arriba = el("cinta").offsetHeight + el("narra").offsetHeight;
+  const escala = Math.min((innerHeight - arriba - 28) / ALTO_MESA, (innerWidth - 40) / ANCHO_MESA, 1.45);
+  raiz.style.setProperty("--escala", Math.max(escala, 0.6).toFixed(3));
 }
 
 function dibujar() {
   el("cinta").innerHTML = cintaHtml();
+  el("narra").innerHTML = narracion();
   const quienes = quienesHtml();
   el("quien-izq").innerHTML = quienes.izq;
   el("quien-der").innerHTML = quienes.der;
   el("pantalla-izq").innerHTML = estado.ocupado.izq ? cargandoHtml(...estado.ocupado.izq) : izquierda[estado.izq]();
-  el("pantalla-der").innerHTML = estado.ocupado.der ? cargandoHtml(...estado.ocupado.der) : derecha[estado.der]();
-  el("guia").innerHTML = guiaHtml();
+  const ocupadoDer = estado.ocupado.der;
+  el("pantalla-der").innerHTML = ocupadoDer ? (ocupadoDer[2] ? leyendoHtml(...ocupadoDer) : cargandoHtml(...ocupadoDer)) : derecha[estado.der]();
 }
 
 // ---------- Acciones ----------
@@ -592,7 +628,8 @@ const acciones = {
 
   "foto-ejemplo"({ id }) {
     const ejemplo = estado.ejemplos.facturas.find((f) => f.id === id);
-    return conEspera("der", ["Ojo está leyendo la factura", "Busca el comercio, los renglones y el total…"], () => leerFactura({ ejemploId: id, vista: rutaFoto(ejemplo.archivo) }));
+    const vista = rutaFoto(ejemplo.archivo);
+    return conEspera("der", ["Ojo está leyendo", "Busca el comercio, los renglones y el total…", vista], () => leerFactura({ ejemploId: id, vista }));
   },
 
   enviar() {
@@ -681,16 +718,24 @@ document.addEventListener("change", async (e) => {
     return dibujar();
   }
   if (e.target.matches("[data-subir]") && e.target.files[0]) {
-    const archivo = e.target.files[0];
-    await conEspera("der", ["Ojo está leyendo la factura", "Busca el comercio, los renglones y el total…"], async () => {
-      const vista = await achicar(archivo);
-      await leerFactura({ imagen: { tipo: "image/jpeg", datos: vista.split(",")[1] }, vista });
-    });
+    let vista;
+    try {
+      vista = await achicar(e.target.files[0]);
+    } catch (falla) {
+      estado.error.der = falla.message;
+      return dibujar();
+    }
+    await conEspera("der", ["Ojo está leyendo", "Busca el comercio, los renglones y el total…", vista], () =>
+      leerFactura({ imagen: { tipo: "image/jpeg", datos: vista.split(",")[1] }, vista }),
+    );
   }
 });
 
+addEventListener("resize", ajustarEscala);
+
 async function iniciar() {
   dibujar();
+  ajustarEscala();
   try {
     estado.ejemplos = await datos.ejemplos();
     precargar();

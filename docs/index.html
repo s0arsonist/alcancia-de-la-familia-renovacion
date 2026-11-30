@@ -11,24 +11,20 @@
 </head>
 <body class="familia">
   <header id="cinta" class="cinta"></header>
+  <p id="narra" class="narra" aria-live="polite"></p>
   <main class="mesa">
-    <section class="lado">
-      <div id="quien-izq" class="quien-barra"></div>
-      <section class="telefono" aria-label="Teléfono de quien aporta">
-        <div class="isla" aria-hidden="true"></div>
-        <div class="barra-estado" aria-hidden="true"><span>9:41</span><span class="senal-bateria"><i></i><i></i><i></i><b></b></span></div>
-        <div id="pantalla-izq" class="pantalla" aria-live="polite"></div>
-      </section>
+    <div id="quien-izq" class="quien-barra izq"></div>
+    <section class="telefono tel-izq" aria-label="Teléfono de quien aporta">
+      <div class="isla" aria-hidden="true"></div>
+      <div class="barra-estado" aria-hidden="true"><span>9:41</span><span class="senal-bateria"><i></i><i></i><i></i><b></b></span></div>
+      <div id="pantalla-izq" class="pantalla" aria-live="polite"></div>
     </section>
-    <section class="lado">
-      <div id="quien-der" class="quien-barra"></div>
-      <section class="telefono" aria-label="Teléfono de quien compra">
-        <div class="isla" aria-hidden="true"></div>
-        <div class="barra-estado" aria-hidden="true"><span>9:41</span><span class="senal-bateria"><i></i><i></i><i></i><b></b></span></div>
-        <div id="pantalla-der" class="pantalla" aria-live="polite"></div>
-      </section>
+    <section class="telefono tel-der" aria-label="Teléfono de quien compra">
+      <div class="isla" aria-hidden="true"></div>
+      <div class="barra-estado" aria-hidden="true"><span>9:41</span><span class="senal-bateria"><i></i><i></i><i></i><b></b></span></div>
+      <div id="pantalla-der" class="pantalla" aria-live="polite"></div>
     </section>
-    <aside id="guia" class="panel guia"></aside>
+    <div id="quien-der" class="quien-barra der"></div>
   </main>
   <script type="module" src="familia/familia.js"></script>
 </body>

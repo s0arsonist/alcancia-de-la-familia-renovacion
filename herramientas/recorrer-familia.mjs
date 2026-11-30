@@ -103,6 +103,8 @@ const accion = (lado, a, extra = "") => `${lado} [data-a="${a}"]${extra}`;
 let numero = 0;
 async function captura(nombre) {
   await pausa(200);
+  // Espera a que terminen los movimientos que no se repiten, como los renglones que aparecen tras la lectura.
+  await evaluar(`Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))).then(() => true)`);
   let recorte = {};
   if (PAGINA_COMPLETA) {
     const { cssContentSize } = await cdp("Page.getLayoutMetrics");
