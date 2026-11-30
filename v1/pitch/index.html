@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es" data-repositorio="https://github.com/s0arsonist/alcancia-de-la-familia">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alcancía de la familia · video del pitch</title>
+  <link rel="icon" href="../ojo.svg" type="image/svg+xml">
+  <style>
+    :root { --menta: #2CF2B5; --menta-texto: #3BE3AE; --ambar: #F0A83C; --linea: #2E2E2E; --suave: #A3A3A3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0A0A0A; color: #fff; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+    main { max-width: 980px; margin: 0 auto; padding: 36px 16px 48px; }
+    .rotulo { margin: 0 0 8px; font-size: 13px; letter-spacing: 1.8px; text-transform: uppercase; font-weight: 700; color: var(--menta-texto); }
+    h1 { margin: 0; font-size: clamp(30px, 6vw, 46px); letter-spacing: -.8px; line-height: 1.08; }
+    .lema { margin: 10px 0 22px; font-size: clamp(16px, 2.6vw, 20px); color: #D4D4D4; line-height: 1.35; }
+    video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--linea); border-radius: 18px; }
+    .partes { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; padding: 0; list-style: none; }
+    .partes button { font: inherit; font-size: 14px; color: #E5E5E5; background: #161616; border: 1px solid #333; border-radius: 999px; padding: 7px 13px; cursor: pointer; }
+    .partes button:hover, .partes button:focus-visible { border-color: var(--menta); outline: none; }
+    .partes b { color: var(--menta-texto); font-weight: 700; margin-right: 6px; font-variant-numeric: tabular-nums; }
+    .botones { display: flex; flex-wrap: wrap; gap: 10px; }
+    .boton { display: inline-block; text-decoration: none; font-weight: 700; font-size: 16px; padding: 13px 22px; border-radius: 999px; background: var(--menta); color: #06231A; }
+    .boton.secundario { background: transparent; color: #fff; border: 1px solid #454545; }
+    .boton:hover, .boton:focus-visible { filter: brightness(1.08); outline: none; }
+    .aviso { margin: 24px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ambar); }
+    .aviso span { display: block; color: var(--suave); }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="rotulo">Reto «Plata sin fronteras» de Belo · Hackathon 30X</p>
+    <h1>Alcancía de la familia</h1>
+    <p class="lema">La plata de la familia llega con destino, y todos ven en qué se fue.</p>
+
+    <video id="video" controls playsinline preload="metadata" poster="portada.jpg">
+      <source src="alcancia-de-la-familia.mp4" type="video/mp4">
+      Tu navegador no muestra el video. <a href="alcancia-de-la-familia.mp4">Descárgalo aquí.</a>
+    </video>
+
+    <ul class="partes" aria-label="Partes del video">
+      <li><button data-t="0"><b>0:00</b>La historia</button></li>
+      <li><button data-t="28"><b>0:28</b>La propuesta</button></li>
+      <li><button data-t="36"><b>0:36</b>La demo</button></li>
+      <li><button data-t="68"><b>1:08</b>Qué gana Belo</button></li>
+      <li><button data-t="84"><b>1:24</b>Cierre</button></li>
+    </ul>
+
+    <div class="botones">
+      <a class="boton" href="../">Probar la demo</a>
+      <a class="boton secundario" id="repo" hidden>Ver el código</a>
+    </div>
+
+    <p class="aviso">Prototipo con datos simulados. No es la app oficial de Belo.
+      <span>La demo del video es una grabación real, con la IA respondiendo en vivo. La voz está hecha con inteligencia artificial.</span>
+    </p>
+  </main>
+  <script>
+    const video = document.getElementById("video");
+    for (const b of document.querySelectorAll(".partes button")) {
+      b.addEventListener("click", () => { video.currentTime = Number(b.dataset.t); video.play(); });
+    }
+    // herramientas/armar-sitio.mjs pone aquí la dirección del repositorio, si se le dio.
+    const repo = document.documentElement.dataset.repositorio || "";
+    if (/^https:\/\/[^\s"'<>]+$/.test(repo)) {
+      const a = document.getElementById("repo");
+      a.href = repo;
+      a.hidden = false;
+    }
+  </script>
+</body>
+</html>

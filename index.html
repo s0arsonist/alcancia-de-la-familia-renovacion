@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alcancía de la familia · V1 y V2</title>
+<meta name="description" content="Prototipo para el reto «Plata sin fronteras» de Belo, Hackathon 30X. Dos versiones: la entregada y la renovada para el Demo Day.">
+<link rel="icon" href="v2/familia/marca/belo-icono.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: "Inter"; src: url("v2/familia/letra/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050126; color: #fff; font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 1180px; margin: 0 auto; padding: 56px 28px 40px; }
+  h1 { margin: 0; font-size: clamp(36px, 5vw, 60px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; }
+  .bajada { margin: 14px 0 0; font-size: 18px; color: #A9A3D6; line-height: 1.45; max-width: 46em; }
+  .versiones { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 48px; }
+  .version { color: inherit; text-decoration: none; display: block; }
+  .version img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 14px; background: #120A3D; outline: 1px solid #231D52; transition: outline-color .2s; }
+  .version:hover img, .version:focus-visible img { outline: 2px solid #00FFB2; }
+  .version .v { display: block; margin-top: 22px; font-size: 64px; font-weight: 800; letter-spacing: -.04em; line-height: 1; color: #00FFB2; }
+  .version h2 { margin: 10px 0 0; font-size: 26px; font-weight: 750; letter-spacing: -.02em; }
+  .version p { margin: 8px 0 0; font-size: 16.5px; line-height: 1.5; color: #C9C5E8; }
+  .version .abrir { display: inline-block; margin-top: 16px; font-size: 16px; font-weight: 700; color: #fff; border-bottom: 2px solid #00FFB2; padding-bottom: 2px; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid #231D52; display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 14.5px; color: #8F89C2; }
+  footer a { color: #fff; }
+  footer span { flex-basis: 100%; }
+  @media (max-width: 760px) { .versiones { grid-template-columns: 1fr; gap: 48px; } main { padding-top: 36px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Alcancía de la familia</h1>
+  <p class="bajada">La plata de la familia llega con destino, y todos ven en qué se fue. Prototipo para el reto «Plata sin fronteras» de Belo, Hackathon 30X.</p>
+
+  <div class="versiones">
+    <a class="version" href="v1/">
+      <img src="v1.jpg" alt="Pantalla de la V1: Laura revisa la factura de la ferretería que pidió Rosa">
+      <span class="v">V1</span>
+      <h2>La versión entregada</h2>
+      <p>La que se entregó al cierre del hackathon, el 29 de noviembre de 2026.</p>
+      <span class="abrir">Abrir la V1</span>
+    </a>
+    <a class="version" href="v2/">
+      <img src="v2.jpg" alt="Pantalla de la V2: la misma solicitud con el diseño de la app de Belo">
+      <span class="v">V2</span>
+      <h2>La versión renovada</h2>
+      <p>Hecha para el Demo Day, el 30 de noviembre: con el diseño de Belo, la tasa de cambio a la vista en cada aporte, cada quien ve la plata en su moneda y el pago confirmado.</p>
+      <span class="abrir">Abrir la V2</span>
+    </a>
+  </div>
+
+  <footer>
+    <a href="v1/pitch/">Video del pitch</a>
+    <a href="https://github.com/s0arsonist/alcancia-de-la-familia">Código de la V1</a>
+    <a href="https://github.com/s0arsonist/alcancia-de-la-familia-renovacion/tree/demo-day">Código de la V2</a>
+    <span>Prototipo con datos simulados. No es la app oficial de Belo. En línea, la IA responde con respuestas guardadas; los precios de Belo son en vivo.</span>
+  </footer>
+</main>
+</body>
+</html>
