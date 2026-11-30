@@ -3,7 +3,7 @@
 // Los datos llegan por datos.js: del servidor o, en el sitio en línea, de respuestas guardadas.
 
 import { proponerAportes, revisarGasto, aprobadoresNecesarios, faltanPorAprobar, resumen, categoriaPermitida, MONEDA_DE_PAIS, MONEDA_DE_FACTURA } from "./reglas.js";
-import { datos, SIN_SERVIDOR, REPOSITORIO, RUTA_OJO, RUTA_BELO, RUTA_VIDEO, rutaFoto } from "./datos.js";
+import { datos, SIN_SERVIDOR, REPOSITORIO, RUTA_BELO, RUTA_VIDEO, rutaFoto } from "./datos.js";
 
 const BASE = "USDT";
 const ETIQUETA = { USDT: "USD₮", USD: "USD", COLt: "COP", CHLt: "CLP", ARGt: "ARS", BRAt: "BRL", MEXt: "MXN", PERt: "PEN", BOLt: "BOB" };
@@ -120,19 +120,19 @@ const barra = (titulo, sub = "", atras = null) => `
   ${sub ? `<p class="subtitulo">${sub}</p>` : ""}`;
 const mensajesHtml = (lado) =>
   (estado.error[lado] ? `<div class="error" role="alert">${esc(estado.error[lado])}</div>` : "") + (estado.aviso[lado] ? `<div class="aviso" role="status">${esc(estado.aviso[lado])}</div>` : "");
-const cargandoHtml = (titulo, texto) => `<div class="cargando"><img src="${RUTA_OJO}" alt=""><h3>${titulo}</h3><p>${texto}</p></div>`;
+const cargandoHtml = (titulo, texto) => `<div class="cargando"><span class="pulso" aria-hidden="true"></span><h3>${titulo}</h3><p>${texto}</p></div>`;
 const fotoHtml = (src, clase = "") => `<div class="foto-marco ${clase}"><img class="foto" src="${src}" alt="Foto de la factura"></div>`;
 const leyendoHtml = (titulo, texto, imagen) => `
   ${barra(titulo)}
   ${fotoHtml(imagen, "escaner")}
-  <p class="leyendo-txt"><img src="${RUTA_OJO}" alt="">${texto}</p>`;
+  <p class="leyendo-txt"><span class="pulso" aria-hidden="true"></span>${texto}</p>`;
 const aparece = (i) => `aparece" style="--i:${i}`;
 const fuenteHtml = (x) => `<p class="fuente">${x.fuente === "ia" ? `Respuesta de la IA en ${numero(x.ms / 1000, 1)} s` : `Respuesta guardada (${SIN_SERVIDOR ? "versión en línea" : "modo sin internet"})`}</p>`;
 const precioHtml = (precio) => `precio público de Belo (${precio.fuente === "guardado" ? `copia guardada del ${fechaDia(precio.fecha)}` : `${precio.fuente}, ${fechaDia(precio.fecha)}`})`;
 
 function veredictoHtml(lectura, r, animar = false) {
   const [color, titulo] = r.veredicto !== "ilegible" && lectura.coincide === "no" ? ["rojo", "No cabe en lo acordado"] : VEREDICTO[r.veredicto];
-  return `<div class="resultado ${color} ${animar ? aparece(0) : ""}"><span class="semaforo"><i></i>Ojo leyó la foto</span><h3>${titulo}</h3><p>${esc(lectura.motivo)}${r.falta ? ` Faltan ${plata(r.falta, BASE)}.` : ""}</p></div>`;
+  return `<div class="resultado ${color} ${animar ? aparece(0) : ""}"><span class="semaforo"><i></i>Leímos la factura</span><h3>${titulo}</h3><p>${esc(lectura.motivo)}${r.falta ? ` Faltan ${plata(r.falta, BASE)}.` : ""}</p></div>`;
 }
 
 const renglonesHtml = (l, animar = false) =>
@@ -267,7 +267,7 @@ function solicitudHtml(lado) {
       ${g.estado === "espera" && g.costo ? `<div><small>Queda después</small><b>${plata(c.saldo - g.costo, BASE)}</b></div>` : ""}
     </div>
     ${g.tasa ? `<p class="compara">1 USD₮ = ${plata(g.tasa, g.moneda)} · ${precioHtml(g.precio)}.</p>` : ""}
-    ${g.lectura.items.length ? `<h2>Lo que leyó Ojo en la foto</h2>${renglonesHtml(g.lectura)}` : ""}
+    ${g.lectura.items.length ? `<h2>Lo que dice la factura</h2>${renglonesHtml(g.lectura)}` : ""}
     <h2>Lo que revisó la app</h2>
     ${chequeosHtml(r)}
     ${decisionHtml(g, yo, r)}
@@ -280,7 +280,7 @@ const izquierda = {
   crear: () => {
     const ejemplo = estado.ejemplos?.crear;
     return `
-      ${barra("Alcancía de la familia", "Cuenta con tus palabras para qué es la plata. Ojo arma la alcancía.")}
+      ${barra("Alcancía de la familia", "Cuenta con tus palabras para qué es la plata y armamos la alcancía por ti.")}
       ${mensajesHtml("izq")}
       <div class="campo-cabeza"><span>¿Para qué es?</span>${ejemplo ? `<button class="ejemplo-btn ${estado.ejemploCrear ? "activo" : ""}" data-a="ejemplo-crear">${estado.ejemploCrear ? "Ejemplo" : "Usar el ejemplo"}: ${esc(ejemplo.etiqueta)}</button>` : ""}</div>
       <label class="campo"><textarea data-texto aria-label="¿Para qué es?" placeholder="Por ejemplo: con mi hermano queremos juntar para…">${esc(estado.texto)}</textarea></label>
@@ -295,7 +295,7 @@ const izquierda = {
     if (p.alerta) {
       return `
         ${barra("Tu alcancía", "", atras)}
-        <div class="resultado rojo"><span class="semaforo"><i></i>Ojo con esto</span><h3>Así no se puede armar una alcancía</h3><p>${esc(p.alerta)}</p></div>
+        <div class="resultado rojo"><span class="semaforo"><i></i>Cuidado con esto</span><h3>Así no se puede armar una alcancía</h3><p>${esc(p.alerta)}</p></div>
         <button class="boton" data-a="ir" data-lado="izq" data-vista="crear">Cambiar lo que escribí</button>
         ${fuenteHtml(estado.propuesta)}`;
     }
@@ -347,7 +347,7 @@ const izquierda = {
 // ---------- Teléfono derecho: quien compra y paga ----------
 
 const derecha = {
-  vacio: () => `<div class="vacio"><img src="${RUTA_OJO}" alt=""><b>Todavía no hay alcancía</b><small>Cuando la creen en el otro teléfono, aquí aparece para quien compra y paga.</small></div>`,
+  vacio: () => `<div class="vacio"><b>Todavía no hay alcancía</b><small>Cuando la creen en el otro teléfono, aquí aparece para quien compra y paga.</small></div>`,
 
   alcancia: () => {
     const a = estado.alcancia;
@@ -370,7 +370,7 @@ const derecha = {
   },
 
   pedir: () => `
-    ${barra("Toma la foto de la factura", "No escribes montos: Ojo los lee del papel.", { lado: "der", vista: "alcancia" })}
+    ${barra("Toma la foto de la factura", "No escribes montos: se leen del papel.", { lado: "der", vista: "alcancia" })}
     ${mensajesHtml("der")}
     ${SIN_SERVIDOR
       ? `<div class="subir apagada">${ico("camara", 20)}<span>Tomar la foto<small>En la versión local la IA lee la foto que tomes. Aquí, prueba con las de ejemplo.</small></span></div>`
@@ -388,7 +388,7 @@ const derecha = {
     x.visto = true;
     const tras = l.items.length + 2;
     return `
-      ${barra("Esto leyó Ojo", "", { lado: "der", vista: "pedir" })}
+      ${barra("Esto dice la factura", "", { lado: "der", vista: "pedir" })}
       ${fotoHtml(x.imagen, animar ? "escaner una-vez" : "")}
       ${veredictoHtml(l, r, animar)}
       ${sirve
@@ -437,16 +437,16 @@ function quienesHtml() {
 
 function narracion() {
   const a = estado.alcancia;
-  if (estado.ocupado.der?.[2]) return `<b>Ojo</b> lee la foto: el comercio, cada renglón, el total y la llave de pago.`;
+  if (estado.ocupado.der?.[2]) return `<b>La IA</b> lee la foto: el comercio, cada renglón, el total y la llave de pago.`;
   if (!a) {
-    if (estado.ocupado.izq) return `<b>Ojo</b> lee lo que escribió y arma la alcancía.`;
-    if (estado.izq === "propuesta") return `<b>Ojo</b> propone la alcancía: meta, quién aporta, quién compra y desde qué monto aprueban dos.`;
+    if (estado.ocupado.izq) return `<b>La IA</b> lee lo que escribió y arma la alcancía.`;
+    if (estado.izq === "propuesta") return `<b>La IA</b> propone la alcancía: meta, quién aporta, quién compra y desde qué monto aprueban dos.`;
     return `La plata de la familia llega <b>con destino</b>, y todos ven <b>en qué se fue</b>.`;
   }
   const quienCompra = esc(compradora().nombre);
   const enEspera = gastos().find((g) => g.estado === "espera");
   if (estado.der === "lectura") return `La app revisa las reglas y ${quienCompra} pide la aprobación. <b>Nadie escribió un monto.</b>`;
-  if (estado.der === "pedir") return `${quienCompra} toma la foto de la factura. <b>No escribe montos:</b> Ojo los lee.`;
+  if (estado.der === "pedir") return `${quienCompra} toma la foto de la factura. <b>No escribe montos:</b> la IA los lee.`;
   if (enEspera) {
     return enEspera.aprobadores.length > 1
       ? enEspera.aprobaciones.length
@@ -458,7 +458,7 @@ function narracion() {
   const ultimo = gastos().at(-1);
   if (ultimo?.estado === "aprobado") return `Pagado ${ultimo.salida === "comercio" ? `directo a <b>${esc((ultimo.lectura.comercio || "el comercio").replace(/\.+$/, ""))}</b>` : `a la cuenta de <b>${quienCompra}</b>`}. Queda anotado para toda la familia.`;
   if (ultimo?.estado === "rechazado") return `Rechazado: no salió plata de la alcancía.`;
-  if (cuentas().aportado > 0) return `${quienCompra} toma la foto de la factura. <b>No escribe montos:</b> Ojo los lee.`;
+  if (cuentas().aportado > 0) return `${quienCompra} toma la foto de la factura. <b>No escribe montos:</b> la IA los lee.`;
   return `${nombres(a.miembros.filter(aporta).map((m) => m.id))} aportan desde su país, en su moneda, <b>al precio de hoy</b>.`;
 }
 
@@ -597,7 +597,7 @@ const acciones = {
   },
 
   armar() {
-    return conEspera("izq", ["Ojo está armando la alcancía", "Lee lo que escribiste y anota para qué es la plata…"], async () => {
+    return conEspera("izq", ["Armando la alcancía", "Leemos lo que escribiste y anotamos para qué es la plata…"], async () => {
       estado.propuesta = await datos.crear({ texto: estado.texto, ejemploId: estado.ejemploCrear, forzarRespaldo: estado.sinInternet });
       estado.izq = "propuesta";
     });
@@ -629,7 +629,7 @@ const acciones = {
   "foto-ejemplo"({ id }) {
     const ejemplo = estado.ejemplos.facturas.find((f) => f.id === id);
     const vista = rutaFoto(ejemplo.archivo);
-    return conEspera("der", ["Ojo está leyendo", "Busca el comercio, los renglones y el total…", vista], () => leerFactura({ ejemploId: id, vista }));
+    return conEspera("der", ["Leyendo la factura", "Buscamos el comercio, los renglones y el total…", vista], () => leerFactura({ ejemploId: id, vista }));
   },
 
   enviar() {
@@ -725,7 +725,7 @@ document.addEventListener("change", async (e) => {
       estado.error.der = falla.message;
       return dibujar();
     }
-    await conEspera("der", ["Ojo está leyendo", "Busca el comercio, los renglones y el total…", vista], () =>
+    await conEspera("der", ["Leyendo la factura", "Buscamos el comercio, los renglones y el total…", vista], () =>
       leerFactura({ imagen: { tipo: "image/jpeg", datos: vista.split(",")[1] }, vista }),
     );
   }

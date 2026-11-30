@@ -62,7 +62,6 @@ const COPIAS = [
   ["publico/familia/datos.js", "familia/datos.js"],
   ["publico/familia/marca/belo-blanco.svg", "familia/marca/belo-blanco.svg"],
   ["publico/familia/marca/belo-icono.svg", "familia/marca/belo-icono.svg"],
-  ["publico/familia/marca/ojo.svg", "familia/marca/ojo.svg"],
   ["publico/familia/letra/InterVariable.woff2", "familia/letra/InterVariable.woff2"],
   ["publico/familia/letra/LICENSE.txt", "familia/letra/LICENSE.txt"],
   ["motor/familia.mjs", "familia/reglas.js"],
